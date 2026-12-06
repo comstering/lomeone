@@ -7,7 +7,7 @@
 ## 0. 30초 요약
 - **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `cowork/prd/`(PRD v1.2), 시안 `cowork/design/`(v0.4).
 - **스택(확정)**: Next.js 16 App Router · Vercel · Tailwind 4 · SWR 폴링 · OpenAPI 계약 + MSW 목. **백엔드는 사용자가 따로 구현해 API로 제공**(이 레포는 프론트 전용).
-- **지금 단계**: 모노레포 골격 머지(PR #17). `packages/core`에 슬롯·히트맵·추천(+30분 폴백)·날짜만 추천·`resolveView` 구현, Vitest 40건(`feat/core-recommend`, PR 검토 대기). `.ics`와 화면은 아직 없음.
+- **지금 단계**: 골격 머지(#17). core: 슬롯·히트맵·추천·날짜만·resolveView(`feat/core-recommend`, PR #18) + `.ics`·구글 캘린더 링크(`feat/core-ics`, #18 위에 쌓음). Vitest 59건. **core 1차 완료**, 화면은 아직 없음.
 - **다음에 할 일**: §4. 먼저 `cowork/design/DESIGN-SPEC.md`(v0.4)를 다시 읽는다.
 
 ## 1. 역할과 사용자 선호
@@ -75,7 +75,7 @@
 1. ~~PR #13 확인~~ 완료(머지, DEV-13).
 2. ~~OpenAPI 초안~~ 완료(PR #16 머지, DEV-14). 남은 일: 디자인 v0.4 대비 필드 누락 점검(OpenAPI 린터는 아직 안 돌렸다), `BACKEND-REQUESTS.md` 최종본을 백엔드에 전달.
 3. ~~초기화 PR~~ 완료(PR #17 머지). 남은 일: `packages/api`에 OpenAPI → TS 타입/클라이언트 생성 연결, `packages/mocks`(MSW) 추가, 번들 예산 검사(CI TODO), 토큰 이식(`globals.css @theme`).
-4. **`core` 구현(TDD)** — 슬롯 모델·히트맵·추천(AC-04-1 15건)·날짜만 추천·resolveView 완료. **남은 일: `buildIcs`(단발 / 요일 모드 RRULE 매주 반복) + 구글 캘린더 링크** — 시간대 처리(Asia/Seoul 외 DST 지역)를 어떻게 할지 정하고 시작(AC-05-2). 요일 모드 추천은 `recommend`에 dayCount=요일 수로 그대로 쓴다(별도 함수 없음).
+4. ~~`core` 구현(TDD)~~ 완료(PR #18 + `feat/core-ics`). `.ics`는 고정 UTC 오프셋 방식(DEV-16). 요일 모드 추천은 `recommend`에 dayCount=요일 수로 쓰고, 요일 모드 첫 회차 날짜는 `nextWeekdayOnOrAfter(오늘, 요일)`로 구한다.
 5. **SlotGrid 프로토타입** + INP 실측 → 이후 화면(홈/랜딩 → 생성 → 공유 → 응답 → 결과 → 총무/확정 → 내 모임 → gone).
 6. `ROADMAP.md`로 구현 순서·스토리 분해를 문서화(체크리스트 형태, 끝낼 때마다 갱신).
 7. Q-7 결정이 나면 analytics 어댑터 구현체 추가.
@@ -96,6 +96,7 @@
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-06 | `feat/core-ics`: `civil.ts`(Date 없는 달력 계산)·`ics.ts`(`buildIcs`·`googleCalendarUrl`) 구현, DEV-16(고정 오프셋·UTC 변환). Vitest 59건, BYDAY 보정·75옥텟 접기를 일부러 깨서 테스트가 잡는지 확인. **실제 캘린더 앱(iOS·구글·삼성)에서 열어 보는 AC-05-2는 수동 확인 필요 — 아직 안 함** |
 | 2026-12-06 | `feat/core-recommend`: core에 `types`·`heatmap`·`recommend`(+`recommendWithFallback`)·`date-only`·`view` 구현. 시안 `m.html candidates()`를 참조 구현으로 이식. Vitest 40건 통과, 겹침 제외·최대 구간 조건을 일부러 깨서 테스트가 잡는지 확인함. 판단: 날짜만 모드는 점수 0인 날을 추천에서 제외, `closed`(P1 마감)는 PRD §5.3에 행이 없어 참여자=결과·총무=총무 화면으로 가정 |
 | 2026-12-06 | 초기화 PR(`feat/init-monorepo`): 라이프커브 삭제, 루트 `lomeone`, `apps/web` 최소 앱, `packages/core`(슬롯 유틸+테스트), `packages/api/openapi.yaml`(draft 이동), CI에서 bundle 단계 제거, 루트 CLAUDE.md·README 재작성. typecheck·lint·test(5)·build 로컬 통과. DEV-14·15 |
 | 2026-11-08 | `openapi-draft.yaml` v0.1 작성(6경로·12스키마). 검증은 YAML 파싱·$ref 연결 확인만, OpenAPI 린터는 미실행. Q-11→DEV-13. 디자인 v0.3 반영은 아직 |
