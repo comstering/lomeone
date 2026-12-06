@@ -23,6 +23,8 @@
 | DEV-12 ✅ | **테스트 = 자동화 가능한 것만.** Vitest(추천 알고리즘·슬롯 유틸, AC-04-1) + Playwright(360px·카톡 인앱 높이 뷰포트 핵심 흐름, MSW 목 사용) + 그리드 컴포넌트 테스트. **카톡 인앱 실기기 확인은 자동화 불가라 범위에서 제외**하고 `PROGRESS.md`의 "아직 안 한 것"에 남긴다 | 사용자 지시 |
 
 | DEV-13 ✅ | **`ARCHITECTURE.md` 초안 승인** (PR #13 머지, 2026-11-04) | 사용자 머지 |
+| DEV-14 ✅ | **Q-9·Q-10 권장안 채택** (사용자가 OpenAPI 초안 PR #16을 머지, 2026-11-24): 슬롯 = 격자 인덱스 정렬 배열(`availability.yes/maybe`, `cell = dateIndex*slotsPerDay+slotIndex`), 응답자 ID(UUID)·토큰은 클라이언트 생성·서버는 해시 저장, 에러 = RFC 9457 problem+json + `code`, 요일 모드는 `mode: weekday`. 변경 시 새 DEV로 대체 | 초안 머지 = 진행 지시 |
+| DEV-15 ✅ | **라이프커브 코드 삭제 + 새 모노레포 골격** (DEV-4 실행). 스코프 `@lomeone/*`, `apps/web`·`packages/core`·`packages/api`. `packages/mocks`는 필요해질 때 추가 | DEV-4 |
 
 ## 제안 (확인 대기) — `OPEN-QUESTIONS.md` 참고
 - ~~Q-8~~ → DEV-8 확정. (비교표는 근거로 보존)

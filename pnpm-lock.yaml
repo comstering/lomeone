@@ -175,12 +175,9 @@ importers:
 
   apps/web:
     dependencies:
-      '@lifecurve/engine':
+      '@lomeone/core':
         specifier: workspace:*
-        version: link:../../packages/engine
-      '@lifecurve/rules':
-        specifier: workspace:*
-        version: link:../../packages/rules
+        version: link:../../packages/core
       next:
         specifier: 16.4.0
         version: 16.4.0(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -216,33 +213,8 @@ importers:
         specifier: ^5
         version: 5.9.3
 
-  packages/engine:
+  packages/core:
     devDependencies:
-      '@lifecurve/rules':
-        specifier: workspace:*
-        version: link:../rules
-      eslint:
-        specifier: ^9
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      typescript:
-        specifier: ^5
-        version: 5.9.3
-      typescript-eslint:
-        specifier: ^8.71.1
-        version: 8.71.1(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
-      vitest:
-        specifier: ^5.0.3
-        version: 5.0.3(vite@8.3.3(jiti@2.7.0))
-
-  packages/rules:
-    dependencies:
-      zod:
-        specifier: ^4.6.5
-        version: 4.6.5
-    devDependencies:
-      '@types/node':
-        specifier: ^20
-        version: 20.19.43
       eslint:
         specifier: ^9
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)

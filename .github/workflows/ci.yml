@@ -30,5 +30,4 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
-      # 초기 JS 예산 (PRD FR-34)
-      - run: pnpm --filter @lifecurve/web bundle
+      # TODO: 번들 예산 검사(랜딩 ≤100KB / 모임 ≤150KB gzip)는 화면이 생긴 뒤 추가 (ARCHITECTURE §8)
