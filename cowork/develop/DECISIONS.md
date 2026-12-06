@@ -25,6 +25,7 @@
 | DEV-13 ✅ | **`ARCHITECTURE.md` 초안 승인** (PR #13 머지, 2026-11-04) | 사용자 머지 |
 | DEV-14 ✅ | **Q-9·Q-10 권장안 채택** (사용자가 OpenAPI 초안 PR #16을 머지, 2026-11-24): 슬롯 = 격자 인덱스 정렬 배열(`availability.yes/maybe`, `cell = dateIndex*slotsPerDay+slotIndex`), 응답자 ID(UUID)·토큰은 클라이언트 생성·서버는 해시 저장, 에러 = RFC 9457 problem+json + `code`, 요일 모드는 `mode: weekday`. 변경 시 새 DEV로 대체 | 초안 머지 = 진행 지시 |
 | DEV-15 ✅ | **라이프커브 코드 삭제 + 새 모노레포 골격** (DEV-4 실행). 스코프 `@lomeone/*`, `apps/web`·`packages/core`·`packages/api`. `packages/mocks`는 필요해질 때 추가 | DEV-4 |
+| DEV-17 ✅ | **OpenAPI 생성 타입(`packages/api/src/schema.d.ts`)은 커밋한다.** 생성기는 `openapi-typescript`, 스펙 린트는 `@redocly/cli`. CI가 생성 후 `git diff --exit-code`로 최신 여부를 검사한다. 클라이언트 라이브러리(openapi-fetch 등)는 W-8에서 결정 | 소비하는 쪽이 생성 단계 없이 import, 스펙·타입 불일치를 CI가 차단 |
 
 ## 제안 (확인 대기) — `OPEN-QUESTIONS.md` 참고
 - ~~Q-8~~ → DEV-8 확정. (비교표는 근거로 보존)

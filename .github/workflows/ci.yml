@@ -26,6 +26,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # openapi.yaml을 고치고 생성물을 안 갱신하면 여기서 실패한다
+      - run: pnpm --filter @lomeone/api generate
+      - run: git diff --exit-code -- packages/api/src/schema.d.ts
+
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
