@@ -1,5 +1,5 @@
 {
-  "name": "@lifecurve/rules",
+  "name": "@lomeone/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,19 +7,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "node scripts/check-rules.ts",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p scripts",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
     "eslint": "^9",
     "typescript": "^5",
     "typescript-eslint": "^8.71.1",
-    "vitest": "^5.0.3",
-    "@types/node": "^20"
-  },
-  "dependencies": {
-    "zod": "^4.6.5"
+    "vitest": "^5.0.3"
   }
 }

@@ -1,8 +1,9 @@
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
-// 엔진은 순수 함수만 둔다. 같은 입력이면 항상 같은 출력이어야 한다 (PRD §10.1).
-const impure = "엔진은 순수 함수만 허용한다. 기준 연도·날짜는 입력으로 받는다.";
+// core는 순수 함수만 둔다. 같은 입력이면 항상 같은 출력이어야 한다 (ARCHITECTURE §2).
+// 현재 시각·시간대·난수는 호출 측이 인자로 넘긴다.
+const impure = "core는 순수 함수만 허용한다. 현재 시각·난수는 인자로 받는다.";
 
 export default defineConfig([
   tseslint.configs.recommended,
@@ -17,12 +18,7 @@ export default defineConfig([
       ],
       "no-restricted-imports": [
         "error",
-        {
-          patterns: [
-            { group: ["../../*"], message: "엔진은 다른 패키지 경로를 직접 참조하지 않는다." },
-            { regex: "^@lifecurve/rules$", allowTypeImports: true, message: "룰셋은 타입만 import하고 데이터는 호출 측이 주입한다." },
-          ],
-        },
+        { patterns: [{ group: ["../../*"], message: "core는 다른 패키지 경로를 직접 참조하지 않는다." }] },
       ],
     },
   },

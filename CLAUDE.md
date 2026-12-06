@@ -5,13 +5,13 @@
 
 ## 프로젝트 개요
 
-- pnpm 워크스페이스 + Turborepo 모노레포
+로미원(lomeone) 1단계 "약속" — 가능 시간을 칠하면 모두 되는 시간을 추천하는 **프론트엔드**. 백엔드는 별도(사용자 구현)이고 이 레포는 프론트 전용이다.
+
+- pnpm 워크스페이스 + Turborepo 모노레포 (스코프 `@lomeone/*`)
   - `apps/web`: Next.js 16.4 (App Router, Turbopack, Cache Components) + React 19 + Tailwind CSS 4
-  - `packages/engine`: 계산 엔진. **순수 함수만** — 런타임 의존성 0개, tsconfig에 DOM·Node 타입 없음, ESLint로 `new Date()`·`Date.now`·`Math.random`·룰셋 값 import 금지. 기준일·룰셋은 인자로 받는다
-  - `packages/rules`: 세제 룰셋 스키마·데이터. 엔진은 여기서 **타입만** import한다
-    - 요율 데이터는 `packages/rules/kr/YYYY-MM.json`. 모든 수치에 `source`(공식 URL)·`verifiedAt`. 요율을 코드에 하드코딩하지 않는다 (FR-8)
-    - `pnpm build` 때 `scripts/check-rules.ts`가 스키마·기간 겹침·출처를 검사한다. `RULES_STRICT=1`이면 `verifiedAt`이 빈 필드도 실패
-    - 런타임 코드(`src/index.ts`)는 zod를 import하지 않는다. zod는 검증 스크립트·테스트 전용
+  - `packages/core`: 순수 도메인 로직(슬롯·추천·히트맵 등). **순수 함수만** — 런타임 의존성 0개, tsconfig에 DOM·Node 타입 없음, ESLint로 `new Date()`·`Date.now`·`Math.random` 금지. 현재 시각·난수는 인자로 받는다
+  - `packages/api`: `openapi.yaml` — 백엔드와의 계약(단일 출처). 타입·클라이언트 생성은 아직 안 붙였다
+  - (예정) `packages/mocks`: MSW 핸들러·픽스처
 - 워크스페이스 패키지는 TS 원본을 `exports`로 내보내고 web의 `transpilePackages`로 트랜스파일한다 (별도 빌드 단계 없음)
 - TypeScript 공통 설정은 `tsconfig.base.json` (`strict`, `noUncheckedIndexedAccess`)
 - Tailwind 4는 CSS 우선 설정이라 `tailwind.config.js`가 없다. 토큰은 `apps/web/src/app/globals.css`의 `@theme`에 정의
@@ -21,9 +21,9 @@
 pnpm dev          # apps/web 개발 서버
 pnpm typecheck    # 전체 (web은 next typegen 후 tsc)
 pnpm lint
-pnpm test         # Vitest (engine, rules)
+pnpm test         # Vitest (core)
 pnpm build
-pnpm --filter @lifecurve/engine test   # 패키지 하나만
+pnpm --filter @lomeone/core test   # 패키지 하나만
 ```
 
 - 의존성 설치 스크립트는 pnpm이 기본 차단한다. 허용·차단 목록은 `pnpm-workspace.yaml`의 `allowBuilds`
@@ -53,13 +53,11 @@ refactor: Refactor message # 기능 수정 (개선)
 fix: Fix message           # 기능 수정 (고침)
 ```
 
-## 라이프커브(LifeCurve) MVP
+## 로미원 개발 컨텍스트
 
-이 레포의 사이트 루트(`/`)는 라이프커브 서비스다 (Vercel 배포).
-
-- 기획서: `docs/lifecurve/prd-v1.0.md` — 엔진 알고리즘은 §10, 요율은 §11이 기준
-- 검토 메모·결정 대기 항목: `docs/lifecurve/review.md`
-- 진행 현황(단일 출처): `docs/lifecurve/plan.md` — 스토리를 끝내면 상태를 바로 갱신한다
+- **세션 시작 시 `cowork/develop/PROGRESS.md`부터 읽는다.** 이어서 `DECISIONS.md` → `OPEN-QUESTIONS.md` → `ARCHITECTURE.md` → `cowork/develop/CLAUDE.md`(작업 규칙)
+- 기획: `cowork/prd/` (PRD), 디자인 시안: `cowork/design/` (`DESIGN-SPEC.md`)
+- 작업 단위가 끝날 때마다 `cowork/develop/PROGRESS.md`를 바로 갱신한다
 
 ## 설치된 Skills (웹페이지 제작용)
 

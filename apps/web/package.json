@@ -1,18 +1,16 @@
 {
-  "name": "@lifecurve/web",
+  "name": "@lomeone/web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "bundle": "node scripts/check-bundle.mts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@lifecurve/engine": "workspace:*",
-    "@lifecurve/rules": "workspace:*",
+    "@lomeone/core": "workspace:*",
     "next": "16.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
