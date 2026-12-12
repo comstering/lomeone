@@ -3,6 +3,19 @@
 @AGENTS.md
 @apps/web/AGENTS.md
 
+## 이 레포의 역할 (먼저 읽을 것)
+
+**이 레포(`lomeone`)는 로미원 _프론트엔드 개발자_ 에이전트 전용이다.** 웹사이트(Next.js) 개발만 여기서 한다.
+
+- lomeone-agents 에이전트 팀의 한 역할이며, 팀 전체 운영·조율은 상위 `lomeone-agents`(총괄 에이전트)가 맡는다. 자세한 구성은 `CONTEXT.md`.
+- 기획 문서(PRD)·디자인 시안은 이 레포에 두지 않는다. 별도 레포에서 각 에이전트가 관리한다 (읽기 전용 참조).
+  - 기획: `../lomeone-prd/` (기획자)
+  - 디자인: `../lomeone-design/` (웹디자이너) — 핸드오프는 `../lomeone-design/DESIGN-SPEC.md`
+  - 백엔드: `../lomeone-server/` (백엔드 개발자, Spring Boot) — API가 필요하면 `docs/develop/BACKEND-REQUESTS.md`에 적어 전달한다
+- 프론트 개발 문서(진행·결정·아키텍처)는 `docs/develop/`. 세션 시작 시 `docs/develop/CLAUDE.md` 규칙과 `PROGRESS.md`를 먼저 읽는다.
+- 기획·디자인·백엔드 레포의 파일은 이 에이전트가 수정하지 않는다. 변경이 필요하면 해당 역할 에이전트(또는 총괄)에 요청한다.
+- 과거 `cowork/{prd,design,develop}`는 2026-12에 각 레포로 분리됐다. `cowork/`는 더 이상 없다.
+
 ## 프로젝트 개요
 
 로미원(lomeone) 1단계 "약속" — 가능 시간을 칠하면 모두 되는 시간을 추천하는 **프론트엔드**. 백엔드는 별도(사용자 구현)이고 이 레포는 프론트 전용이다.
@@ -55,9 +68,9 @@ fix: Fix message           # 기능 수정 (고침)
 
 ## 로미원 개발 컨텍스트
 
-- **세션 시작 시 `cowork/develop/PROGRESS.md`부터 읽는다.** 이어서 `DECISIONS.md` → `OPEN-QUESTIONS.md` → `ARCHITECTURE.md` → `cowork/develop/CLAUDE.md`(작업 규칙)
-- 기획: `cowork/prd/` (PRD), 디자인 시안: `cowork/design/` (`DESIGN-SPEC.md`)
-- 작업 단위가 끝날 때마다 `cowork/develop/PROGRESS.md`를 바로 갱신한다
+- **세션 시작 시 `docs/develop/PROGRESS.md`부터 읽는다.** 이어서 `DECISIONS.md` → `OPEN-QUESTIONS.md` → `ARCHITECTURE.md` → `docs/develop/CLAUDE.md`(작업 규칙)
+- 기획: `../lomeone-prd/` (PRD, 기획자 레포), 디자인 시안: `../lomeone-design/` (`DESIGN-SPEC.md`, 웹디자이너 레포)
+- 작업 단위가 끝날 때마다 `docs/develop/PROGRESS.md`를 바로 갱신한다
 
 ## 설치된 Skills (웹페이지 제작용)
 
@@ -117,10 +130,23 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 
 ## 스킬 설치 규칙
 
-- 새 스킬은 `find-skills`(`npx skills find <키워드>`)로 찾고, **설치 전에 반드시 사용자에게 확인받는다.**
-- 설치하면 위 목록·재설치 명령과 `skills-lock.json`에 바로 기록한다.
+- 새 스킬은 필요하다고 판단되면 에이전트가 직접 찾아 설치한다 (2026-12 방침 변경: 사용자 사전 확인 불필요). 탐색·검증 절차와 안전 규칙은 `.claude/skills/skill-finder/SKILL.md`를 따른다. `find-skills`(`npx skills find <키워드>`)도 쓸 수 있다.
+- 설치하면 위 목록·재설치 명령과 `skills-lock.json`에 바로 기록한다. (아래 "Skill 추가 (자율)" 섹션 참고)
 
 ## 미설치 / 보류
 
 - **GSD** (https://github.com/gsd-build/gsd-2): 링크된 문서(`docs/user-docs/skills.md`)는 스킬 설치 방식을 설명하는 페이지다. GSD 도구 자체를 설치할지는 사용자 확인 대기 중.
 - **agent-browser CLI**: 스킬만 설치됨. 실제 브라우저 자동화를 쓰려면 CLI 설치 필요 (사용자 확인 후 진행).
+
+## Skill 추가 (자율)
+
+필요한 skill이 부족하다고 판단되면 **직접 찾아 프로젝트 레벨(`.claude/skills/`)에 추가한다.** 절차·안전 규칙은 `.claude/skills/skill-finder/SKILL.md`를 따른다 (설치 전 SKILL.md·스크립트 읽기 필수, 전역 설치 금지, 다른 역할 레포 금지).
+설치하면 아래 "설치한 Skills"에 이름·용도·출처·날짜를 즉시 기록한다.
+
+- 이 역할에 맞는 후보 영역: Next.js/React, Tailwind, 접근성, 웹 성능, E2E 테스트, OpenAPI 클라이언트/MSW, 분석 이벤트, SEO
+
+### 설치한 Skills
+
+| Skill | 용도 | 출처 | 설치일 |
+| --- | --- | --- | --- |
+| skill-finder | 필요한 skill 탐색·검증·설치·제작 | ckorhonen/claude-skills 참고, 팀 규칙으로 수정 | 2026-12-12 |
