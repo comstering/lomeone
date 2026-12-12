@@ -9,7 +9,7 @@
 | DEV-1 ✅ | **이 레포는 프론트엔드 전용.** 백엔드는 사용자가 별도 구현하고 필요한 것을 API로 제공한다. 프론트는 Vercel 배포, DB·Supabase 등 BaaS는 쓰지 않는다. (PRD D-2 해소: Vercel + 별도 백엔드) | 사용자 지시 |
 | DEV-2 ✅ | **프레임워크 = Next.js 16 (App Router)** 유지. 도구 랜딩 SSG, 모임 페이지 CSR, 동적 OG 이미지 | 랜딩 SEO + OG + 모임 페이지를 한 프레임워크로 |
 | DEV-3 ✅ | **실시간 갱신 = 폴링 (SWR, 5~10초)**. 내 제출은 낙관적 업데이트로 즉시 반영 | 단순, 카톡 인앱 안정성, 비용 예측. 필요 시 SSE로 교체 가능하게 훅 뒤에 숨긴다 |
-| DEV-4 ✅ | **기존 라이프커브 코드 전부 삭제 후 새 pnpm+Turborepo 모노레포.** `cowork/`는 유지. 삭제는 브랜치→PR로만 | 사용자 지시 + `main` 직접 작업 금지 |
+| DEV-4 ✅ | **기존 라이프커브 코드 전부 삭제 후 새 pnpm+Turborepo 모노레포.** `cowork/`(현 docs/develop·lomeone-prd·lomeone-design으로 분리됨)는 유지. 삭제는 브랜치→PR로만 | 사용자 지시 + `main` 직접 작업 금지 |
 
 | DEV-5 ✅ | **API 계약 = OpenAPI 스펙 단일 출처.** 스펙에서 TS 타입·클라이언트를 자동 생성한다 (백엔드가 springdoc 등으로 생성하거나 프론트가 먼저 작성해 전달) | 불일치 방지 |
 | DEV-6 ✅ | **브라우저 → 백엔드 직접 호출(CORS).** BFF 프록시 없음. 총무 키는 요청 헤더로 전송. OG·SSG 등 서버 측 호출만 Next 서버가 백엔드를 부른다. CORS·rate limit은 백엔드 책임 | 지연·비용 최소 |
@@ -25,6 +25,7 @@
 | DEV-13 ✅ | **`ARCHITECTURE.md` 초안 승인** (PR #13 머지, 2026-11-04) | 사용자 머지 |
 | DEV-14 ✅ | **Q-9·Q-10 권장안 채택** (사용자가 OpenAPI 초안 PR #16을 머지, 2026-11-24): 슬롯 = 격자 인덱스 정렬 배열(`availability.yes/maybe`, `cell = dateIndex*slotsPerDay+slotIndex`), 응답자 ID(UUID)·토큰은 클라이언트 생성·서버는 해시 저장, 에러 = RFC 9457 problem+json + `code`, 요일 모드는 `mode: weekday`. 변경 시 새 DEV로 대체 | 초안 머지 = 진행 지시 |
 | DEV-15 ✅ | **라이프커브 코드 삭제 + 새 모노레포 골격** (DEV-4 실행). 스코프 `@lomeone/*`, `apps/web`·`packages/core`·`packages/api`. `packages/mocks`는 필요해질 때 추가 | DEV-4 |
+| DEV-16 ✅ | **`.ics`·구글 캘린더 = 고정 UTC 오프셋 방식.** 입력 시각을 오프셋(Asia/Seoul=+540분)으로 UTC 변환해 내보내고 VTIMEZONE은 쓰지 않는다. 요일 반복 BYDAY는 UTC 요일로 보정. 서머타임 지역은 미지원(F-15 다국어 단계에서 재검토). 현재 시각(DTSTAMP)·오프셋은 호출 측이 넘긴다 | 사용자 선택(1번), 타깃이 한국 |
 | DEV-17 ✅ | **OpenAPI 생성 타입(`packages/api/src/schema.d.ts`)은 커밋한다.** 생성기는 `openapi-typescript`, 스펙 린트는 `@redocly/cli`. CI가 생성 후 `git diff --exit-code`로 최신 여부를 검사한다. 클라이언트 라이브러리(openapi-fetch 등)는 W-8에서 결정 | 소비하는 쪽이 생성 단계 없이 import, 스펙·타입 불일치를 CI가 차단 |
 
 ## 제안 (확인 대기) — `OPEN-QUESTIONS.md` 참고

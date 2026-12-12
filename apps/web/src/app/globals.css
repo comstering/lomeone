@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * 디자인 토큰은 cowork/design/DESIGN-SPEC.md의 tokens를 이식해 여기에 둔다 (DEV-11).
+ * 디자인 토큰은 lomeone-design 레포의 DESIGN-SPEC.md의 tokens를 이식해 여기에 둔다 (DEV-11).
  * 초기화 단계에서는 자리만 잡는다.
  */
 :root {
