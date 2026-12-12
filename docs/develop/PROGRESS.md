@@ -5,11 +5,11 @@
 > 최종 갱신: 2026-12-06 (core 추천)
 
 ## 0. 30초 요약
-- **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `cowork/prd/`(PRD v1.2), 시안 `cowork/design/`(v0.4).
+- **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `../../../lomeone-prd/`(PRD v1.2), 시안 `../../../lomeone-design/`(v0.4).
 - **스택(확정)**: Next.js 16 App Router · Vercel · Tailwind 4 · SWR 폴링 · OpenAPI 계약 + MSW 목. **백엔드는 사용자가 따로 구현해 API로 제공**(이 레포는 프론트 전용).
 - **지금 단계**: 골격(#17)·core 추천(#18) 머지. `.ics`·구글 캘린더 링크는 #19가 base 브랜치로 머지돼 `main`에 빠져 있어 `fix/land-core-ics`로 다시 올림. Vitest 59건. 화면은 아직 없음.
 - **작업 방식**: 단위(W-n) 하나 = PR 하나. 올리고 멈춘다. 순서·완료 기준은 **`ROADMAP.md`**가 단일 출처. 쌓는 PR은 만들지 않는다.
-- **다음에 할 일**: `ROADMAP.md`의 "바로 할 것"(W-4~W-7). UI 단위 전에 `cowork/design/DESIGN-SPEC.md`(v0.4)를 다시 읽는다.
+- **다음에 할 일**: `ROADMAP.md`의 "바로 할 것"(W-4~W-7). UI 단위 전에 `../../../lomeone-design/DESIGN-SPEC.md`(v0.4)를 다시 읽는다.
 
 ## 1. 역할과 사용자 선호
 - 나(Claude)는 전문 개발자. 사용자와 **논의하며 하나씩 결정**하는 방식을 선호한다 (질문을 설명해 주면 항목별로 답함). 결정은 즉시 `DECISIONS.md`에 `DEV-n`으로 기록.
@@ -21,7 +21,7 @@
 - `main` 직접 커밋·push 금지. `origin/main`에서 새 브랜치 → push → `gh pr create --base main`. **머지·로컬 main pull은 사용자가 한다** (사용자가 "pull해줘"라고 명시하면 `git fetch origin main:main`으로 체크아웃을 건드리지 않고 갱신).
 - 커밋 메시지 `feat:`/`refactor:`/`fix:`/`docs:` + 시스템이 주는 Co-Authored-By 줄. PR 본문 끝에 Generated with 줄.
 - **작업 트리가 둘이다.** 메인 체크아웃 `~/Programming/lomeone`은 디자인 세션이 브랜치를 계속 바꾼다(최근 `feat/design-v2-1`). **개발 문서/코드는 worktree `~/Programming/lomeone-develop`에서 작업**한다. worktree가 없으면: `git worktree add ../lomeone-develop -b <새브랜치> origin/main`.
-- 디자인 세션은 `cowork/design/PROGRESS.md`로 따로 인수인계한다. 디자인이 바뀌면 `cowork/design/DESIGN-SPEC.md`를 다시 읽을 것(현재 v0.2).
+- 디자인 세션은 `../../../lomeone-design/PROGRESS.md`로 따로 인수인계한다. 디자인이 바뀌면 `../../../lomeone-design/DESIGN-SPEC.md`를 다시 읽을 것(현재 v0.2).
 - `apps/web/AGENTS.md`: Next 16은 기존 지식과 다르다 → **코딩 전 `apps/web/node_modules/next/dist/docs/`의 관련 문서를 먼저 읽는다**. 루트 `AGENTS.md`: Turborepo도 설치 버전 문서(`turbo` 패키지 `docs/README.md`)를 먼저 읽는다. (라이프커브 삭제 후 새 앱 기준으로 다시 확인)
 - 스킬은 `.claude/skills/`(design-taste-frontend, impeccable, vercel-react-best-practices, web-design-guidelines, playwright-best-practices 등). UI 구현 단계에서 활용. 새 스킬은 설치 전 사용자 확인.
 
@@ -81,7 +81,7 @@
 6. `ROADMAP.md`로 구현 순서·스토리 분해를 문서화(체크리스트 형태, 끝낼 때마다 갱신).
 7. Q-7 결정이 나면 analytics 어댑터 구현체 추가.
 
-## 5. 이 세션에서 만든 파일 (`cowork/develop/`)
+## 5. 이 세션에서 만든 파일 (`docs/develop/`)
 | 파일 | 용도 |
 | --- | --- |
 | `CLAUDE.md` | 이 디렉터리 작업 규칙 |
@@ -91,7 +91,7 @@
 | `BACKEND-REQUESTS.md` | 백엔드에 요청할 API 요구(초안) |
 | `ANALYTICS-COMPARISON.md` | Q-7 분석 도구 비교(웹 검색 요약 기반 → 도입 전 각 저장소에서 재확인) |
 | `ARCHITECTURE.md` | 프론트 설계 초안 |
-| `packages/api/openapi.yaml` | API 계약 v0.1 (DEV-14). 원래 `cowork/develop/openapi-draft.yaml` |
+| `packages/api/openapi.yaml` | API 계약 v0.1 (DEV-14). 원래 `docs/develop/openapi-draft.yaml` |
 | 메모리 | `develop-handoff-progress.md`(시작 시 이 파일 읽기 규칙) — 사용자 홈 `.claude/projects/.../memory/` |
 
 ## 6. 로그 (최신이 위)
@@ -106,4 +106,4 @@
 | 2026-10-30 | Q-4~6 확정(DEV-10~12). Q-7 분석 도구 비교 분석 작성. develop 브랜치 rebase → PR #12 |
 | 2026-10-30 | 추천 계산 A 확정(DEV-8), 낙관적 업데이트 패턴 합의(DEV-9) |
 | 2026-10-28 | API 계약(OpenAPI)·직접 호출(CORS)·MSW 목 확정(DEV-5~7) |
-| 2026-10-28 | PRD·디자인 읽음. 스택 1차 합의(DEV-1~4). `cowork/develop` 인수인계 체계 생성 |
+| 2026-10-28 | PRD·디자인 읽음. 스택 1차 합의(DEV-1~4). `docs/develop` 인수인계 체계 생성 |

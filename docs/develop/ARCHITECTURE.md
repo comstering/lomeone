@@ -1,6 +1,6 @@
 # ARCHITECTURE — 로미원 프론트엔드 설계 (초안, 사용자 검토 대기)
 
-기준: PRD `LM-PRD-00/01` **v1.1**, 디자인 시안 **v0.2** (`../design/DESIGN-SPEC.md`), 결정 `DECISIONS.md` DEV-1~12.
+기준: PRD `LM-PRD-00/01` **v1.1**, 디자인 시안 **v0.2** (`../../../lomeone-design/DESIGN-SPEC.md`), 결정 `DECISIONS.md` DEV-1~12.
 이 문서는 "어떻게 만들지"의 뼈대다. 상세 API는 `openapi` 작성 단계에서, 구현 순서는 `ROADMAP.md`에서 다룬다.
 
 ## 1. 큰 그림
@@ -22,7 +22,7 @@ packages/core/             순수 도메인 로직 — 타입, 슬롯 모델, �
 packages/api/              OpenAPI 스펙(openapi.yaml) + 생성된 TS 타입·클라이언트 (DEV-5)
 packages/mocks/            MSW 핸들러 + 픽스처 (개발 서버·Vitest·Playwright 공용, DEV-7)
 packages/config/           tsconfig/eslint 공유 설정 (필요 시)
-cowork/                    기획·디자인·개발 문서 (유지)
+docs/develop/            프론트 개발 문서 (기획·디자인은 별도 레포 lomeone-prd·lomeone-design)
 ```
 - 의존 방향: `web → core, api, mocks(dev only)`, `mocks → api(core)`, `core → (없음)`. 역방향·순환 금지.
 - **`core` 규칙**(라이프커브 engine 패턴 계승): 런타임 의존성 0, DOM·Node 타입 없음, `Date.now`/`new Date()`/`Math.random` 금지(ESLint). 현재 시각·시간대·난수는 인자로 받는다 → 결정적 테스트.
@@ -85,7 +85,7 @@ cowork/                    기획·디자인·개발 문서 (유지)
 
 ## 9. 라이프커브 제거 계획 (별도 PR, 설계 승인 후)
 - 삭제: `apps/web` 기존 소스, `packages/engine`, `packages/rules`, `docs/lifecurve/`, 라이프커브 전용 CI 단계, `CLAUDE.md`의 라이프커브 섹션.
-- 유지: `cowork/`, `.claude/skills`·`skills-lock.json`, `AGENTS.md`(Turborepo), `tsconfig.base.json`, `turbo.json`·`pnpm-workspace.yaml`(이름만 교체), `.github/` 틀.
+- 유지: `.claude/skills`·`skills-lock.json`, `AGENTS.md`(Turborepo), `tsconfig.base.json`, `turbo.json`·`pnpm-workspace.yaml`(이름만 교체), `.github/` 틀.
 - 새로 작성: 루트 `CLAUDE.md`(로미원용), 워크스페이스 이름 `lomeone`.
 
 ## 10. 열린 설계 항목

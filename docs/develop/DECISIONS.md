@@ -9,7 +9,7 @@
 | DEV-1 ✅ | **이 레포는 프론트엔드 전용.** 백엔드는 사용자가 별도 구현하고 필요한 것을 API로 제공한다. 프론트는 Vercel 배포, DB·Supabase 등 BaaS는 쓰지 않는다. (PRD D-2 해소: Vercel + 별도 백엔드) | 사용자 지시 |
 | DEV-2 ✅ | **프레임워크 = Next.js 16 (App Router)** 유지. 도구 랜딩 SSG, 모임 페이지 CSR, 동적 OG 이미지 | 랜딩 SEO + OG + 모임 페이지를 한 프레임워크로 |
 | DEV-3 ✅ | **실시간 갱신 = 폴링 (SWR, 5~10초)**. 내 제출은 낙관적 업데이트로 즉시 반영 | 단순, 카톡 인앱 안정성, 비용 예측. 필요 시 SSE로 교체 가능하게 훅 뒤에 숨긴다 |
-| DEV-4 ✅ | **기존 라이프커브 코드 전부 삭제 후 새 pnpm+Turborepo 모노레포.** `cowork/`는 유지. 삭제는 브랜치→PR로만 | 사용자 지시 + `main` 직접 작업 금지 |
+| DEV-4 ✅ | **기존 라이프커브 코드 전부 삭제 후 새 pnpm+Turborepo 모노레포.** `cowork/`(현 docs/develop·lomeone-prd·lomeone-design으로 분리됨)는 유지. 삭제는 브랜치→PR로만 | 사용자 지시 + `main` 직접 작업 금지 |
 
 | DEV-5 ✅ | **API 계약 = OpenAPI 스펙 단일 출처.** 스펙에서 TS 타입·클라이언트를 자동 생성한다 (백엔드가 springdoc 등으로 생성하거나 프론트가 먼저 작성해 전달) | 불일치 방지 |
 | DEV-6 ✅ | **브라우저 → 백엔드 직접 호출(CORS).** BFF 프록시 없음. 총무 키는 요청 헤더로 전송. OG·SSG 등 서버 측 호출만 Next 서버가 백엔드를 부른다. CORS·rate limit은 백엔드 책임 | 지연·비용 최소 |
