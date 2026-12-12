@@ -91,7 +91,7 @@
 | `BACKEND-REQUESTS.md` | 백엔드에 요청할 API 요구(초안) |
 | `ANALYTICS-COMPARISON.md` | Q-7 분석 도구 비교(웹 검색 요약 기반 → 도입 전 각 저장소에서 재확인) |
 | `ARCHITECTURE.md` | 프론트 설계 초안 |
-| `packages/api/openapi.yaml` | API 계약 v0.1 (DEV-14). 원래 `docs/develop/openapi-draft.yaml` |
+| `packages/api/openapi.yaml` | API 계약 v0.1 (DEV-14). 원래 `docs/develop/openapi-draft.yaml`. 타입은 `src/schema.d.ts`(생성, 커밋) |
 | 메모리 | `develop-handoff-progress.md`(시작 시 이 파일 읽기 규칙) — 사용자 홈 `.claude/projects/.../memory/` |
 
 ## 6. 로그 (최신이 위)
@@ -99,6 +99,7 @@
 | --- | --- |
 | 2026-12-06 | `feat/core-ics`: `civil.ts`(Date 없는 달력 계산)·`ics.ts`(`buildIcs`·`googleCalendarUrl`) 구현, DEV-16(고정 오프셋·UTC 변환). Vitest 59건, BYDAY 보정·75옥텟 접기를 일부러 깨서 테스트가 잡는지 확인. **실제 캘린더 앱(iOS·구글·삼성)에서 열어 보는 AC-05-2는 수동 확인 필요 — 아직 안 함** |
 | 2026-12-06 | `feat/core-recommend`: core에 `types`·`heatmap`·`recommend`(+`recommendWithFallback`)·`date-only`·`view` 구현. 시안 `m.html candidates()`를 참조 구현으로 이식. Vitest 40건 통과, 겹침 제외·최대 구간 조건을 일부러 깨서 테스트가 잡는지 확인함. 판단: 날짜만 모드는 점수 0인 날을 추천에서 제외, `closed`(P1 마감)는 PRD §5.3에 행이 없어 참여자=결과·총무=총무 화면으로 가정 |
+| 2026-12-06 | W-4(`feat/api-types`): `packages/api`에 `openapi-typescript`·`@redocly/cli` 추가, `generate`·`lint`·`typecheck` 스크립트, 생성물 커밋 + CI 최신 검사(DEV-17). 스펙 린트 에러 4·경고 4 → 0 (인증 없는 4개 작업에 `security: []` 명시, 태그 설명·라이선스 추가). DEV-14 확정 반영해 스펙 머리말의 '확정 전' 문구 제거, `NEXT_PUBLIC_API_BASE` → `_URL` 오타 수정. 생성 결정성·루트 typecheck/lint/test/build 통과 |
 | 2026-12-06 | 초기화 PR(`feat/init-monorepo`): 라이프커브 삭제, 루트 `lomeone`, `apps/web` 최소 앱, `packages/core`(슬롯 유틸+테스트), `packages/api/openapi.yaml`(draft 이동), CI에서 bundle 단계 제거, 루트 CLAUDE.md·README 재작성. typecheck·lint·test(5)·build 로컬 통과. DEV-14·15 |
 | 2026-11-08 | `openapi-draft.yaml` v0.1 작성(6경로·12스키마). 검증은 YAML 파싱·$ref 연결 확인만, OpenAPI 린터는 미실행. Q-11→DEV-13. 디자인 v0.3 반영은 아직 |
 | 2026-11-04 | 세션 종료 전 인수인계 정리: 이 파일을 전면 재작성(0. 요약, 함정, Git/PR 현황, 다음 할 일). PR #13 열림 확인 |

@@ -19,7 +19,7 @@
 
 | 단위 | 내용 | 완료 기준 | 의존 |
 | --- | --- | --- | --- |
-| **W-4** | `packages/api`: OpenAPI → TS 타입 생성 + 스펙 린트 | 생성 스크립트·`typecheck` 통과, 린트 에러 0, 생성물 취급(커밋 여부)을 PR에 명시. 스펙 린트에서 나온 결함은 같이 고침 | — |
+| **W-4** 🔎 | `packages/api`: OpenAPI → TS 타입 생성 + 스펙 린트 *(PR 검수 대기)* | 생성 스크립트·`typecheck` 통과, 린트 에러 0, 생성물 취급(커밋 여부)을 PR에 명시. 스펙 린트에서 나온 결함은 같이 고침 | — |
 | **W-5** | `packages/mocks`: MSW 핸들러 + 픽스처. 인메모리로 **상태가 있는** 목(생성→응답→확정→삭제, 409·410·423, ETag/304) | Vitest로 핸들러 시나리오 테스트, 개발 서버에서 `NEXT_PUBLIC_API_MOCKING=1`로 동작 | W-4 |
 | **W-6** | 디자인 토큰 이식: `DESIGN-SPEC.md`(v0.4) → `globals.css @theme`, 다크(`prefers-color-scheme`), Pretendard `next/font` 로컬 서빙 | 토큰 표와 1:1 대응, 라이트·다크 샘플 페이지로 확인 | — (W-4·5와 병렬 가능) |
 | **W-7** | SlotGrid 프로토타입(C-08 input·heatmap) + **INP 실측** | Pointer Events 드래그 칠하기·지우기, 키보드(방향키·Shift 범위), 360px에서 INP ≤100ms 실측값을 PR에 기록. 못 맞추면 구조 변경안 제시 | W-6 |

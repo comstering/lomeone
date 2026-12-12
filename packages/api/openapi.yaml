@@ -2,9 +2,12 @@ openapi: 3.1.0
 info:
   title: Lomeone Meet API (draft)
   version: 0.1.0-draft
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
   description: |
-    로미원 1단계 "약속" 백엔드 계약 초안. 프론트가 먼저 작성해 백엔드(사용자 구현)에 전달한다 (DEV-5).
-    **🟡 표시는 Q-9/Q-10 권장안 — 사용자 확정 전.**
+    로미원 1단계 "약속" 백엔드 계약. 프론트가 먼저 작성해 백엔드(사용자 구현)에 전달한다 (DEV-5).
+    슬롯 포맷·응답자 토큰·에러 포맷은 DEV-14로 채택됐다. 백엔드와 협의 중 바뀌면 이 파일이 단일 출처다.
 
     - 인증 없음. 권한은 두 비밀값으로 판별한다. 서버는 해시만 저장한다 (PRD §9.2).
       - 총무 키: 헤더 `X-Admin-Key` (22자 base62, 생성 응답에서 1회만 노출)
@@ -15,17 +18,21 @@ info:
       - `weekday`(요일 모드): dateIndex = `weekdays[]` 배열 순번
     - 추천 계산은 클라이언트 몫이다 (DEV-8). 서버는 원본만 저장·제공한다.
 servers:
-  - url: https://api.example.invalid/v1   # 백엔드 확정 시 교체. 프론트는 NEXT_PUBLIC_API_BASE로 주입 (DEV-6)
+  - url: https://api.example.invalid/v1   # 백엔드 확정 시 교체. 프론트는 NEXT_PUBLIC_API_BASE_URL로 주입 (DEV-6)
 tags:
   - name: meets
+    description: 모임 생성·조회·삭제와 확정
   - name: responses
+    description: 응답(가능 시간) 제출·수정·삭제와 목록
   - name: public
+    description: 총무 키 없이 호출하는 공개 요약 (OG·메타용)
 
 paths:
   /meets:
     post:
       tags: [meets]
       operationId: createMeet
+      security: []
       summary: 모임 생성 (낙관적 아님 — 서버가 ID 발급)
       requestBody:
         required: true
@@ -47,6 +54,7 @@ paths:
     get:
       tags: [meets]
       operationId: getMeet
+      security: []
       summary: 모임 조회 (설정 + 확정 상태). 응답 목록은 별도.
       description: |
         ETag 지원. 폴링은 `If-None-Match`로 304를 받는다 (DEV-3).
@@ -118,6 +126,7 @@ paths:
     get:
       tags: [responses]
       operationId: listResponses
+      security: []
       summary: 응답 전체 목록 (공개 — 이름 공개 PRD R-04-7)
       description: ETag/If-None-Match 필수 지원 (폴링 5~10초, 304로 비용 절감).
       parameters:
@@ -187,6 +196,7 @@ paths:
     get:
       tags: [public]
       operationId: getMeetSummary
+      security: []
       summary: OG·메타용 공개 요약 (Next 서버가 호출, DEV-10)
       description: 제목·응답 수·상태·확정 슬롯만. 응답자 이름·슬롯은 포함하지 않는다. 존재하지 않는 ID와 만료는 구분해 준다.
       responses:
