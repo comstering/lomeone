@@ -81,7 +81,7 @@ export default function TokensPage() {
       <Section title="색: 표면·글자·선">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {surfaces.map((s) => (
-            <div key={s} className={`${bgClass[s]} border-border-strong rounded-md border p-3`}>
+            <div key={s} className={`${bgClass[s]} border-border rounded-md border p-3`}>
               <span className="text-caption text-text">--{s}</span>
             </div>
           ))}
