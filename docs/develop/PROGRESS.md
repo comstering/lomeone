@@ -2,12 +2,12 @@
 
 > **새 세션은 이 파일부터 읽는다.** 그다음 `DECISIONS.md` → `OPEN-QUESTIONS.md` → `ARCHITECTURE.md` → `CLAUDE.md`(규칙).
 > 작업 단위가 끝날 때마다 §3·§4·§6을 **그 자리에서** 갱신한다. 세션은 언제 끊길지 모른다.
-> 최종 갱신: 2026-12-06 (core 추천)
+> 최종 갱신: 2026-12-12 (W-6 토큰 이식)
 
 ## 0. 30초 요약
 - **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `../../../lomeone-prd/`(PRD v1.2), 시안 `../../../lomeone-design/`(v0.4).
 - **스택(확정)**: Next.js 16 App Router · Vercel · Tailwind 4 · SWR 폴링 · OpenAPI 계약 + MSW 목. **백엔드는 사용자가 따로 구현해 API로 제공**(이 레포는 프론트 전용).
-- **지금 단계**: 골격(#17)·core 추천(#18) 머지. `.ics`·구글 캘린더 링크는 #19가 base 브랜치로 머지돼 `main`에 빠져 있어 `fix/land-core-ics`로 다시 올림. Vitest 59건. 화면은 아직 없음.
+- **지금 단계**: 골격(#17)·core 추천(#18) 머지. `.ics`·구글 캘린더 링크는 #19가 base 브랜치로 머지돼 `main`에 빠져 있어 `fix/land-core-ics`로 다시 올림. Vitest 59건. W-6(`feat/design-tokens`): 디자인 토큰·Pretendard 이식, 샘플 `/tokens` — PR 검수 대기. 제품 화면은 아직 없음.
 - **작업 방식**: 단위(W-n) 하나 = PR 하나. 올리고 멈춘다. 순서·완료 기준은 **`ROADMAP.md`**가 단일 출처. 쌓는 PR은 만들지 않는다.
 - **다음에 할 일**: `ROADMAP.md`의 "바로 할 것"(W-4~W-7). UI 단위 전에 `../../../lomeone-design/DESIGN-SPEC.md`(v0.4)를 다시 읽는다.
 
@@ -67,6 +67,7 @@
 - 성능 예산: 초기 JS 랜딩 ≤100KB / 모임 ≤150KB gzip, 칠하기 INP ≤100ms, LCP ≤2.0s.
 
 ### 아직 안 한 것
+- **W-6 토큰**: 실기기·구버전 카톡 WebView 렌더, Pretendard 서브셋(375KB, 단일 파일)의 LCP·CLS 실측(Lighthouse 미실행), 서브셋에서 빠진 글자 확인, 키보드 Tab 포커스 링 육안 확인. 확인 필요 항목은 PR 본문
 - 카톡 인앱 실기기, 카톡 미리보기 캐시/썸네일, 색각 실사용자 확인 (수동, 출시 전 체크리스트)
 - OpenAPI 초안, `BACKEND-REQUESTS.md` 최종본(현재는 요구 메모 수준), `ROADMAP.md`
 - 라이프커브 삭제 + 새 모노레포 골격 + CI, `core`·`web` 구현 전부
