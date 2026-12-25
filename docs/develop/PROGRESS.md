@@ -84,7 +84,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.1, DEV-14), 타입은 `src/schema.d
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
-| 2026-12-25 | W-7 검수 반영: 가로로 넘긴 상태의 안 보이는 날짜 칠하기 차단, 자동 스크롤 방향 조건, 열 폭 소수 처리, 수정키·키 반복·캡처 상실 처리, 라이브 리전 문구를 DESIGN-SPEC §4에 맞춤. 회귀 테스트 추가(web 21건), 헤드리스 Chromium 터치로 재현 시나리오 확인 |
+| 2026-12-25 | W-7 검수 반영: 가로로 넘긴 상태의 안 보이는 날짜 칠하기 차단, 자동 스크롤 방향 조건, 열 폭 소수 처리, 수정키·키 반복·캡처 상실 처리, 라이브 리전 문구를 DESIGN-SPEC §4에 맞춤. 회귀 테스트 추가(web 22건), 헤드리스 Chromium 터치로 재현 시나리오 확인 |
 | 2026-12-25 | W-7(`feat/slot-grid`): `meet/SlotGrid`(input·heatmap)·`core/selection`·`/proto/slot-grid`, web에 Vitest·Testing Library, `measure:inp`(Playwright). 랩 INP는 목표 안(DEV-18). 낡은 PROGRESS·ROADMAP 정리 |
 | 2026-12-12 | W-6: 디자인 토큰·Pretendard 이식, 샘플 `/tokens` (PR #24 머지) |
 | 2026-12-06 | `feat/core-ics`: `civil.ts`(Date 없는 달력 계산)·`ics.ts`(`buildIcs`·`googleCalendarUrl`) 구현, DEV-16(고정 오프셋·UTC 변환). Vitest 59건, BYDAY 보정·75옥텟 접기를 일부러 깨서 테스트가 잡는지 확인. **실제 캘린더 앱(iOS·구글·삼성)에서 열어 보는 AC-05-2는 수동 확인 필요 — 아직 안 함** |

@@ -345,7 +345,9 @@ export function SlotGrid(props: SlotGridProps) {
         slot: Math.min(Math.max(point.slot + delta[1], 0), slotsPerDay - 1),
       };
       if (!event.shiftKey || props.mode !== "input") {
-        cancelRange();
+        // 비워 두지 않으면 다음 칸의 같은 문구("1칸 칠함")가 다시 읽히지 않는다
+        if (rangeRef.current) cancelRange();
+        else setAnnounce("");
         moveFocus(next);
         return;
       }

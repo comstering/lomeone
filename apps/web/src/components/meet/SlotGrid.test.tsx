@@ -274,6 +274,18 @@ describe("SlotGrid 키보드", () => {
     expect(document.activeElement).toBe(cell(0, 0));
   });
 
+  it("칸을 옮기면 라이브 리전을 비워 같은 문구도 다시 읽히게 한다", () => {
+    render(<Harness />);
+    focusFirst();
+    const live = document.querySelector("[aria-live]")!;
+    press(" ");
+    expect(live.textContent).toBe("1칸 칠함");
+    press("ArrowDown");
+    expect(live.textContent).toBe("");
+    press(" ");
+    expect(live.textContent).toBe("1칸 칠함");
+  });
+
   it("Space를 누르고 있어도 한 번만 토글한다", () => {
     render(<Harness />);
     focusFirst();
