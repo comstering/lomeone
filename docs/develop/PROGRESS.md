@@ -34,8 +34,9 @@
 | W-5 MSW 목 | 다음. W-4 머지됨. 백엔드 계약 v0.2(슬롯 포맷 결정 대기)가 나오면 목을 고쳐야 할 수 있음 |
 
 ### W-7 결과 (상세는 DEV-18)
-- 랩 INP(헤드리스 Chromium, M1 Pro, 프로덕션 빌드, 360px, CPU 4x 스로틀, 5회): 5일×28칸 p75 32ms·최대 64ms, 31일×48칸(1,488칸) p75 40ms·최대 56ms. CPU 6x의 1,488칸은 p75 48ms·최대 80ms. **실기기·카톡 인앱 값이 아니다.**
+- 랩 INP(헤드리스 Chromium, M1 Pro, 프로덕션 빌드, 360px, CPU 4x 스로틀, 5회): 5일×28칸 p75 32ms·최대 32ms, 31일×48칸(1,488칸) p75 40ms·최대 56ms. CPU 6x의 1,488칸은 p75 48ms·최대 72ms. **실기기·카톡 인앱 값이 아니다.**
 - 남긴 것(W-11 이후): 다른 사람 보기, 코치마크, 6일 이상의 "›"·"1–5 / 8일" 안내, D-8 B안(칠하기 모드 토글), highlight 모드(W-12), 하단 제출 바, 햅틱.
+- W-11 전에 검토: 날짜 헤더 버튼이 모두 Tab 순서에 있어 31일이면 격자까지 Tab 31번.
 
 ### 디자인 확인 (W-6 5건, 디자이너 제안 — 디자인 스펙 PR 반영 전)
 한글 폰트 서브셋 현행 유지 · Tailwind `sm:` 브레이크포인트 제거 · `shadow-card/sheet` 이름 승인 · `--spacing` 유지(간격은 s-1,2,3,4,6,8,12,16만 사용) · 순수 `white/black` 토큰 최소화. 스펙에 반영되면 `globals.css`를 맞춘다(W-7은 `sm:`·`p-5/p-7`·`white/black`을 쓰지 않음).
@@ -83,6 +84,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.1, DEV-14), 타입은 `src/schema.d
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-25 | W-7 검수 반영: 가로로 넘긴 상태의 안 보이는 날짜 칠하기 차단, 자동 스크롤 방향 조건, 열 폭 소수 처리, 수정키·키 반복·캡처 상실 처리, 라이브 리전 문구를 DESIGN-SPEC §4에 맞춤. 회귀 테스트 추가(web 21건), 헤드리스 Chromium 터치로 재현 시나리오 확인 |
 | 2026-12-25 | W-7(`feat/slot-grid`): `meet/SlotGrid`(input·heatmap)·`core/selection`·`/proto/slot-grid`, web에 Vitest·Testing Library, `measure:inp`(Playwright). 랩 INP는 목표 안(DEV-18). 낡은 PROGRESS·ROADMAP 정리 |
 | 2026-12-12 | W-6: 디자인 토큰·Pretendard 이식, 샘플 `/tokens` (PR #24 머지) |
 | 2026-12-06 | `feat/core-ics`: `civil.ts`(Date 없는 달력 계산)·`ics.ts`(`buildIcs`·`googleCalendarUrl`) 구현, DEV-16(고정 오프셋·UTC 변환). Vitest 59건, BYDAY 보정·75옥텟 접기를 일부러 깨서 테스트가 잡는지 확인. **실제 캘린더 앱(iOS·구글·삼성)에서 열어 보는 AC-05-2는 수동 확인 필요 — 아직 안 함** |

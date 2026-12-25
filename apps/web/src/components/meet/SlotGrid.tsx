@@ -26,6 +26,7 @@ export interface SlotHeatCell {
 }
 
 interface CommonProps {
+  /** 렌더마다 새 배열을 만들지 말고 참조를 유지한다 (행 memo가 깨진다) */
   days: readonly SlotDay[];
   /** 첫 칸의 시작 시각(자정 기준 분) */
   startMinutes: number;
@@ -55,10 +56,7 @@ interface Drag {
   paint: boolean;
   x: number;
   y: number;
-  startX: number;
   startY: number;
-  /** 탭이 아니라 끌기로 판단됨 */
-  dragged: boolean;
 }
 
 interface KeyRange {
@@ -135,12 +133,14 @@ export function SlotGrid(props: SlotGridProps) {
     [slotsPerDay],
   );
 
-  const rangeText = (rect: GridRect) => {
+  const rangeParts = (rect: GridRect) => {
     const from = days[rect.dayFrom]?.weekday ?? "";
     const to = rect.dayTo > rect.dayFrom ? `–${days[rect.dayTo]?.weekday ?? ""}` : "";
-    const start = clockLabel(slotMinutes(startMinutes, rect.slotFrom));
-    const end = clockLabel(slotMinutes(startMinutes, rect.slotTo + 1));
-    return `${from}${to} ${start}–${end}`;
+    return {
+      day: `${from}${to}`,
+      start: clockLabel(slotMinutes(startMinutes, rect.slotFrom)),
+      end: clockLabel(slotMinutes(startMinutes, rect.slotTo + 1)),
+    };
   };
 
   const cellCountOf = (rect: GridRect) => (rect.dayTo - rect.dayFrom + 1) * (rect.slotTo - rect.slotFrom + 1);
@@ -167,22 +167,35 @@ export function SlotGrid(props: SlotGridProps) {
     if (bubbleRef.current) bubbleRef.current.style.display = "none";
   };
 
-  /** 화면 좌표 → 칸. 그리드 밖으로 나가면 가장자리 칸으로 고정한다. */
-  const pointAt = (x: number, y: number): GridPoint | null => {
+  /** 고정 날짜 헤더의 아래쪽 y. 그 위의 칸은 가려져 있다. */
+  const headerBottomOf = (view: DOMRect) =>
+    view.top + (bodyRef.current?.previousElementSibling?.getBoundingClientRect().height ?? 0);
+
+  /**
+   * 화면 좌표 → 칸. 안 보이는 칸은 고르지 않고 보이는 가장자리 칸으로 고정한다.
+   * 가로로는 절반 이상 보이는 날짜까지만 고른다. 시작 칸의 날짜(anchorDay)는 조금만 보여도 고를 수 있다.
+   */
+  const pointAt = (x: number, y: number, anchorDay: number): GridPoint | null => {
     const scroller = scrollRef.current;
     const body = bodyRef.current;
     const first = cellElement({ day: 0, slot: 0 });
     if (!scroller || !body || !first) return null;
     const bodyRect = body.getBoundingClientRect();
     const view = scroller.getBoundingClientRect();
-    const colWidth = first.offsetWidth;
-    // 고정 헤더 뒤나 스크롤 영역 밖의 (안 보이는) 칸은 고르지 않는다
-    const headerBottom = view.top + (body.previousElementSibling?.getBoundingClientRect().height ?? 0);
-    const visibleY = Math.min(Math.max(y, headerBottom + 1), view.bottom - 2);
-    const clamp = (n: number, max: number) => Math.min(Math.max(n, 0), max);
+    // offsetWidth는 정수로 반올림돼 열이 많을수록 경계가 어긋난다
+    const colWidth = first.getBoundingClientRect().width;
+    const columnsLeft = bodyRect.left + first.offsetLeft;
+    const viewLeft = view.left + first.offsetLeft; // 왼쪽에 고정된 시간축 너머부터 보인다
+    const visibleX = Math.min(Math.max(x, viewLeft), view.right);
+    const visibleY = Math.min(Math.max(y, headerBottomOf(view) + 1), view.bottom - 2);
+    const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
+    const lastDay = days.length - 1;
+    const minDay = clamp(Math.ceil((viewLeft - columnsLeft) / colWidth - 0.5), 0, lastDay);
+    const maxDay = clamp(Math.floor((view.right - columnsLeft) / colWidth - 0.5), minDay, lastDay);
+    const day = clamp(Math.floor((visibleX - columnsLeft) / colWidth), 0, lastDay);
     return {
-      day: clamp(Math.floor((x - bodyRect.left - first.offsetLeft) / colWidth), days.length - 1),
-      slot: clamp(Math.floor((visibleY - bodyRect.top) / ROW_HEIGHT), slotsPerDay - 1),
+      day: day === anchorDay ? day : clamp(day, minDay, maxDay),
+      slot: clamp(Math.floor((visibleY - bodyRect.top) / ROW_HEIGHT), 0, slotsPerDay - 1),
     };
   };
 
@@ -190,12 +203,13 @@ export function SlotGrid(props: SlotGridProps) {
     frameRef.current = 0;
     const drag = dragRef.current;
     if (!drag) return;
-    drag.current = pointAt(drag.x, drag.y) ?? drag.current;
+    drag.current = pointAt(drag.x, drag.y, drag.anchor.day) ?? drag.current;
     const rect = rectBetween(drag.anchor, drag.current);
     showPreview(rect, drag.paint);
     const bubble = bubbleRef.current;
     if (bubble) {
-      bubble.textContent = rangeText(rect);
+      const { day, start, end } = rangeParts(rect);
+      bubble.textContent = `${day} ${start}–${end}`;
       bubble.style.display = "block";
       bubble.style.left = `${inViewport(drag.x, bubble.offsetWidth / 2)}px`;
       bubble.style.top = `${drag.y}px`;
@@ -208,7 +222,11 @@ export function SlotGrid(props: SlotGridProps) {
     const scroller = scrollRef.current;
     if (!drag || !scroller) return;
     const view = scroller.getBoundingClientRect();
-    const step = drag.y < view.top + EDGE ? -SCROLL_STEP : drag.y > view.bottom - EDGE ? SCROLL_STEP : 0;
+    // 가장자리 쪽으로 세로로 끌었을 때만 스크롤한다 (가장자리 줄에서 옆으로 끌거나 탭이 흔들려도 번지지 않게)
+    const up = drag.y < headerBottomOf(view) + EDGE && drag.startY - drag.y > SCROLL_SLOP;
+    const down = drag.y > view.bottom - EDGE && drag.y - drag.startY > SCROLL_SLOP;
+    const step = up ? -SCROLL_STEP : down ? SCROLL_STEP : 0;
+    if (!step) return;
     const before = scroller.scrollTop;
     scroller.scrollTop += step;
     if (scroller.scrollTop === before) return;
@@ -259,9 +277,7 @@ export function SlotGrid(props: SlotGridProps) {
       paint,
       x: event.clientX,
       y: event.clientY,
-      startX: event.clientX,
       startY: event.clientY,
-      dragged: false,
     };
     // 누르자마자 반응 (D-8: 칠하기 0ms). 좌표 계산 없이 시작 칸을 그린다
     showPreview(rectBetween(point, point), paint);
@@ -274,8 +290,7 @@ export function SlotGrid(props: SlotGridProps) {
     drag.x = event.clientX;
     drag.y = event.clientY;
     if (!frameRef.current) frameRef.current = requestAnimationFrame(paintDrag);
-    drag.dragged ||= Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > SCROLL_SLOP;
-    if (drag.dragged && !scrollFrameRef.current) scrollFrameRef.current = requestAnimationFrame(autoScroll);
+    if (!scrollFrameRef.current) scrollFrameRef.current = requestAnimationFrame(autoScroll);
   };
 
   const onPointerUp = (event: React.PointerEvent) => {
@@ -283,7 +298,7 @@ export function SlotGrid(props: SlotGridProps) {
     if (!drag || drag.pointerId !== event.pointerId) return;
     // 마지막 pointermove가 아직 안 그려졌을 수 있다
     const moved = event.clientX !== drag.x || event.clientY !== drag.y || frameRef.current !== 0;
-    const current = moved ? (pointAt(event.clientX, event.clientY) ?? drag.current) : drag.current;
+    const current = moved ? (pointAt(event.clientX, event.clientY, drag.anchor.day) ?? drag.current) : drag.current;
     stopDrag();
     commit(rectBetween(drag.anchor, current), drag.paint);
   };
@@ -308,7 +323,8 @@ export function SlotGrid(props: SlotGridProps) {
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const point = pointFromTarget(event.target);
-    if (!point) return;
+    // 수정키 조합(뒤로 가기 등)은 브라우저에 맡긴다
+    if (!point || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "Escape") {
       cancelRange();
       setTip(null);
@@ -341,12 +357,14 @@ export function SlotGrid(props: SlotGridProps) {
       const rect = rectBetween(rangeRef.current.anchor, next);
       showPreview(rect, rangeRef.current.paint);
       bodyRef.current?.setAttribute("data-range", "");
-      setAnnounce(`${rangeText(rect)}, ${cellCountOf(rect)}칸 선택`);
+      const { day, start, end } = rangeParts(rect);
+      setAnnounce(`${day} ${start}부터 ${end}까지 ${cellCountOf(rect)}칸 선택`);
       return;
     }
 
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
+      if (event.repeat) return; // 누르고 있어도 한 번만
       if (props.mode !== "input") {
         showTip(point);
         return;
@@ -357,7 +375,7 @@ export function SlotGrid(props: SlotGridProps) {
       rangeRef.current = null;
       hideOverlays();
       commit(rect, paint);
-      setAnnounce(`${rangeText(rect)}, ${cellCountOf(rect)}칸 ${paint ? "칠함" : "지움"}`);
+      setAnnounce(`${cellCountOf(rect)}칸 ${paint ? "칠함" : "지움"}`);
     }
   };
 
@@ -446,6 +464,10 @@ export function SlotGrid(props: SlotGridProps) {
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerCancel}
+            // 캡처를 잃으면 pointerup이 오지 않는다. 자식(터치의 암묵적 캡처)에서 올라온 것은 무시
+            onLostPointerCapture={(event) => {
+              if (event.target === event.currentTarget) onPointerCancel(event);
+            }}
             onKeyDown={onKeyDown}
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) cancelRange();
