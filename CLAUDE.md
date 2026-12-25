@@ -34,7 +34,7 @@
 pnpm dev          # apps/web 개발 서버
 pnpm typecheck    # 전체 (web은 next typegen 후 tsc)
 pnpm lint
-pnpm test         # Vitest (core)
+pnpm test         # Vitest (core, web 컴포넌트)
 pnpm build
 pnpm --filter @lomeone/core test   # 패키지 하나만
 ```
