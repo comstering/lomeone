@@ -17,7 +17,7 @@
 | W-4 | `packages/api`: OpenAPI → TS 타입 생성 + 스펙 린트 (DEV-17) | #22 | ✅ |
 | W-6 | 디자인 토큰·Pretendard 이식, `/tokens` | #24 | ✅ |
 | W-7 | SlotGrid 프로토타입 + INP 실측 (DEV-18) | #25 | ✅ |
-| W-5 | 계약 v0.2 + `packages/mocks` MSW 목 (DEV-19~22) | — | 🔎 |
+| W-5 | 계약 v0.2 + `packages/mocks` MSW 목 (DEV-19~22) | #28 | 🔎 |
 
 ## 바로 할 것
 
