@@ -75,7 +75,7 @@ export default function TokensPage() {
     <main className="mx-auto max-w-[1200px] px-(--gutter) py-8">
       <h1 className="text-display">디자인 토큰</h1>
       <p className="text-caption text-text-subtle mt-2">
-        DESIGN-SPEC v0.4 · OS 설정을 라이트/다크로 바꿔서 비교하세요. 숫자 폭 확인: 0123456789 10:30 – 12:00
+        DESIGN-SPEC §2 · OS 설정을 라이트/다크로 바꿔서 비교하세요. 숫자 폭 확인: 0123456789 10:30 – 12:00
       </p>
 
       <Section title="색: 표면·글자·선">
@@ -126,6 +126,27 @@ export default function TokensPage() {
           <span className="text-label">--scrim</span>
           <div className="bg-scrim mt-2 h-8 rounded-sm" />
         </div>
+      </Section>
+
+      <Section title="스위치 손잡이·토스트 액션">
+        <div className="flex flex-wrap items-center gap-4">
+          {/* 토큰 확인용 정적 견본. 실제 Switch·Toast 컴포넌트는 W-9 */}
+          <div className="bg-border-strong rounded-pill flex h-8 w-[52px] items-center p-[3px]">
+            <div className="bg-switch-knob rounded-pill size-[26px] shadow-card" />
+          </div>
+          <div className="bg-accent rounded-pill flex h-8 w-[52px] items-center justify-end p-[3px]">
+            <div className="bg-switch-knob rounded-pill size-[26px] shadow-card" />
+          </div>
+          <div className="bg-text text-bg rounded-pill flex items-center gap-3 py-3 pr-2 pl-[18px] shadow-sheet">
+            <span className="text-[14px] font-semibold">확정했어요</span>
+            <button type="button" className="bg-toast-act-bg text-toast-act-fg text-caption rounded-pill min-h-8 px-[14px] font-bold">
+              되돌리기
+            </button>
+          </div>
+        </div>
+        <p className="text-caption text-text-subtle mt-2">
+          switch-knob(꺼짐 border-strong · 켜짐 accent) / toast-act-bg · toast-act-fg
+        </p>
       </Section>
 
       <Section title="히트맵·칠하기">
