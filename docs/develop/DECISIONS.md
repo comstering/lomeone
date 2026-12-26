@@ -32,7 +32,7 @@
 | DEV-20 ✅ | **meet 백엔드는 기존 `lomeone-server`에 `meet` 패키지로 추가** (U-1, 사용자 확정 2026-12-26) | 운영 자산 재사용. 상세는 `lomeone-server/documentation/meet-backend-design.md` |
 | DEV-21 🟡 | **계약 v0.2** = 위 설계안 §1.12 반영(`PATCH`, `lockedDates`/`lockedWeekdays`, `layoutChangedAt`, `meet_full`·`layout_changed`·`edit_not_allowed`+`reason`, 404/400, 응답 삭제 423). 사용자 미결은 PRD 기본안을 **잠정** 적용: 요일+종일 불가(D-37), 개명 허용(D-38), 0명 확정 허용(D-39). 폴링은 `If-None-Match`를 직접 달지 않고 브라우저 캐시에 맡긴다(확인은 실제 서버나 로컬 HTTP 서버가 있어야 한다) | 계약은 `packages/api/openapi.yaml`이 단일 출처. 잠정 항목이 뒤집히면 계약·목을 함께 고친다 |
 | DEV-22 ✅ | **목 = `packages/mocks`** (MSW 3, 인메모리 `MockStore`). 칸을 절대 키로 저장해 모임 수정 뒤에도 응답이 유지된다. `NEXT_PUBLIC_API_MOCKING=1`일 때만 `MockGate`가 워커를 켜고, 끈 빌드에는 목 코드가 들어가지 않는다. 고정 모임은 `fixtures.ts`(`demoOpen01` 등). 새로고침하면 처음 상태 | ROADMAP W-5, DEV-7 |
-| DEV-24 🟡 | **공통 UI** = `apps/web/src/components/ui`(Button·TextField·Chip·Badge·Banner·Toast·Sheet). Tailwind 유틸리티 + 위치·모션만 `ui.css`. Sheet만 `@radix-ui/react-dialog`(열면 시트 자체에 포커스, 닫으면 열었던 요소로), Toast는 직접 구현(3초·액션 6초, 액션에 포커스·마우스가 있으면 유지). Switch 등 화면 전용 컴포넌트는 쓰는 단위에서 만든다. 시안의 14px·12px(토스트·칩·배너·배지)는 타이포 토큰에 없어 컴포넌트 고정 치수로 둠 — 디자이너 확인 대기. 확인 화면 `/proto/ui` | DEV-11 |
+| DEV-24 🟡 | **공통 UI** = `apps/web/src/components/ui`(Button·TextField·Chip·Badge·Banner·Toast·Sheet). Tailwind 유틸리티 + 위치·모션만 `ui.css`. Sheet만 `@radix-ui/react-dialog`(열면 시트 자체에 포커스, 닫으면 열었던 요소로), Toast는 직접 구현(3초·액션 6초, 액션에 포커스·마우스가 있으면 유지). Switch 등 화면 전용 컴포넌트는 쓰는 단위에서 만든다. 시안의 14px·12px(토스트·칩·배너·배지)는 타이포 토큰에 없어 컴포넌트 고정 치수로 둠. 토스트는 디자이너 확정(2026-12-26): 본문 14px/600/24, 액션 13px/700. 칩·배너·배지는 확인 대기. 확인 화면 `/proto/ui` | DEV-11 |
 
 ## 제안 (확인 대기) — `OPEN-QUESTIONS.md` 참고
 - ~~Q-8~~ → DEV-8 확정. (비교표는 근거로 보존)

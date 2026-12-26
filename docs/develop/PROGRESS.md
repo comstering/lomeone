@@ -42,7 +42,7 @@
 - W-11 전에 검토: 날짜 헤더 버튼이 모두 Tab 순서에 있어 31일이면 격자까지 Tab 31번.
 
 ### 디자인 확인 (W-6 5건, design #3 머지)
-`globals.css`에 반영: `--switch-knob`·`--toast-act-bg`·`--toast-act-fg` 추가, `sm:` 브레이크포인트 제거, `p/m/gap` 스케일 주석 (DESIGN-SPEC §2-1·2-7). 폰트 서브셋은 375KB 유지(§2-9, LCP·CLS 실측은 남음). 시안 토스트 글자 14px는 타이포 토큰에 없다 — W-9 Toast 전에 디자이너에게 확인.
+`globals.css`에 반영: `--switch-knob`·`--toast-act-bg`·`--toast-act-fg` 추가, `sm:` 브레이크포인트 제거, `p/m/gap` 스케일 주석 (DESIGN-SPEC §2-1·2-7). 폰트 서브셋은 375KB 유지(§2-9, LCP·CLS 실측은 남음). 토스트 글자는 디자이너 확정(2026-12-26): 본문 14px/600/24, 액션 13px/700.
 
 ### 결정
 `DECISIONS.md` DEV-1~22·24 (23은 W-8 브랜치).

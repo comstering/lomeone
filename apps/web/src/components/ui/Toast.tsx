@@ -51,7 +51,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             className={cx(
-              "ui-toast bg-text text-bg rounded-pill shadow-sheet py-3 pl-[18px] text-[14px] leading-[20px] font-semibold",
+              "ui-toast bg-text text-bg rounded-pill shadow-sheet py-3 pl-[18px] text-[14px] leading-[24px] font-semibold",
               action ? "pointer-events-auto flex w-max items-center gap-3 pr-2 text-left" : "pr-[18px] text-center",
             )}
             onPointerEnter={action && (() => setHeld(true))}
