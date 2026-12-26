@@ -9,9 +9,16 @@ const variants = {
   kakao: "border-transparent bg-kakao-bg text-kakao-fg enabled:hover:brightness-95",
 };
 
+// sm은 배너 안 버튼(시안 `.banner .btn`)
+const sizes = {
+  sm: "min-h-[32px] rounded-md px-3 text-[13px] leading-[18px]",
+  md: "min-h-[44px] rounded-md px-4 text-[15px] leading-[22px]",
+  lg: "min-h-[52px] rounded-lg px-4 text-[16px] leading-[22px]",
+};
+
 export type ButtonProps = React.ComponentProps<"button"> & {
   variant?: keyof typeof variants;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
   block?: boolean;
   /** 눌러도 동작하지 않지만 포커스는 그대로 둔다 */
   loading?: boolean;
@@ -39,10 +46,10 @@ export function Button({
       // preventDefault: loading 중인 submit 버튼이 폼을 다시 보내지 않게
       onClick={loading ? (e) => e.preventDefault() : onClick}
       className={cx(
-        "inline-flex items-center justify-center gap-2 border px-4 font-semibold whitespace-nowrap",
+        "inline-flex items-center justify-center gap-2 border font-semibold whitespace-nowrap",
         "transition-[background-color,border-color,transform] duration-120 ease-out enabled:active:scale-[0.98] motion-reduce:transition-none",
         "disabled:bg-bg-subtle disabled:text-text-subtle disabled:border-border disabled:cursor-not-allowed",
-        size === "lg" ? "min-h-[52px] rounded-lg text-[16px] leading-[22px]" : "rounded-md min-h-[44px] text-[15px] leading-[22px]",
+        sizes[size],
         block && "w-full",
         loading ? "cursor-progress" : "cursor-pointer",
         variants[variant],
@@ -50,7 +57,7 @@ export function Button({
       )}
     >
       {loading && (
-        <span aria-hidden="true" className="size-4 animate-spin rounded-pill border-2 border-current border-r-transparent" />
+        <span aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none rounded-pill border-2 border-current border-r-transparent" />
       )}
       {children}
     </button>

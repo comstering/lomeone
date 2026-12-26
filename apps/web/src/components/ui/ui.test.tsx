@@ -81,6 +81,35 @@ function ToastHarness() {
   );
 }
 
+describe("Sheet + Toast", () => {
+  function Harness() {
+    const toast = useToast();
+    return (
+      <Sheet open onOpenChange={onOpenChange} title="공유">
+        <Button onClick={() => toast("복사했어요", { action: { label: "알리기", onClick: undo } })}>링크 복사</Button>
+      </Sheet>
+    );
+  }
+  const onOpenChange = vi.fn();
+
+  it("시트가 열려 있어도 토스트를 읽을 수 있고, 액션을 눌러도 시트가 닫히지 않는다", async () => {
+    render(
+      <ToastProvider>
+        <Harness />
+      </ToastProvider>,
+    );
+    await act(() => new Promise((r) => setTimeout(r, 0))); // Radix가 바깥 클릭 감시를 거는 시점
+    fireEvent.click(screen.getByText("링크 복사"));
+    const action = screen.getByText("알리기");
+    expect(action.closest("[aria-hidden]")).toBeNull();
+    fireEvent.pointerDown(action);
+    fireEvent.click(action);
+    expect(undo).toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    undo.mockClear();
+  });
+});
+
 describe("Toast", () => {
   const setup = () => {
     vi.useFakeTimers();

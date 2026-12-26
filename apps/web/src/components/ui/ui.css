@@ -12,6 +12,7 @@
   left: 0;
   right: 0;
   bottom: 0;
+  max-height: 85vh; /* dvh를 모르는 구형 WebView용 */
   max-height: 85dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -24,6 +25,7 @@
 }
 
 .ui-sheet-tall {
+  max-height: 92vh;
   max-height: 92dvh;
 }
 

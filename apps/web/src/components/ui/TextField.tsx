@@ -48,7 +48,7 @@ export function TextField({ label, optional, hint, error, counter, className, ..
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-caption text-danger font-medium">
+        <p id={`${id}-error`} role="alert" className="text-caption text-danger font-medium">
           {error}
         </p>
       )}

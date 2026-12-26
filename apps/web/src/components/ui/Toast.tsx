@@ -45,7 +45,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <Context.Provider value={show}>
       {children}
       {/* 라이브 리전은 항상 있어야 스크린리더가 새 문구를 읽는다 */}
-      <div role="status" className="ui-toast-region">
+      {/* aria-live 속성이 있어야 시트가 열려 있어도 Radix가 이 영역을 aria-hidden 하지 않는다 */}
+      <div role="status" aria-live="polite" className="ui-toast-region">
         {toast && (
           <div
             key={toast.id}

@@ -28,6 +28,10 @@ export function Sheet({ open, onOpenChange, title, description, tall, children }
           ref={content}
           className={cx("ui-sheet bg-surface-raised shadow-sheet", tall && "ui-sheet-tall")}
           {...(description ? {} : { "aria-describedby": undefined })}
+          // 토스트를 누르는 것은 시트 바깥 클릭이 아니다
+          onInteractOutside={(event) => {
+            if ((event.target as Element).closest(".ui-toast-region")) event.preventDefault();
+          }}
           // 첫 버튼이 아니라 시트 자체에 포커스 (DESIGN-SPEC §7-1)
           onOpenAutoFocus={(event) => {
             event.preventDefault();

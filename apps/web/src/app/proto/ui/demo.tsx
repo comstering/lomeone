@@ -94,7 +94,7 @@ function Demo() {
         <div className="flex flex-col gap-3">
           <Banner>응답 3명이 모였어요</Banner>
           <Banner tone="warning">응답 마감이 1시간 남았어요</Banner>
-          <Banner tone="error" action={<Button className="min-h-[32px] px-3 text-[13px]">다시 시도</Button>}>
+          <Banner tone="error" action={<Button size="sm">다시 시도</Button>}>
             저장하지 못했어요
           </Banner>
         </div>
