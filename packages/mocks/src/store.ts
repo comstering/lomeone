@@ -1,10 +1,10 @@
 // 인메모리 상태를 가진 백엔드 흉내. 규칙의 근거는 packages/api/openapi.yaml v0.2.
 import type { Schemas } from "@lomeone/api";
+import { cellCount, dayOf, perDay, toCells, toKeys, type Layout } from "@lomeone/core";
 
 import { MockProblem, invalid, type EditReason } from "./errors";
 import * as input from "./input";
 import type { Body, Mode, Weekday } from "./input";
-import { cellCount, dayOf, perDay, toCells, toKeys, type Layout } from "./layout";
 
 type Meet = Schemas["Meet"];
 type Response = Schemas["Response"];
