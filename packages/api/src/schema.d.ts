@@ -57,6 +57,7 @@ export interface paths {
          *     | 확정 | 이름·마감만 |
          *
          *     값이 지금과 같은 필드는 변경으로 보지 않는다. 지난 날짜(모임 시간대 기준)는 새로 추가할 때만 거절한다.
+         *     날짜를 빼서 지금 마감이 마지막 후보 날짜를 넘게 되면 `deadline_out_of_range` (새 마감이나 `null`을 함께 보낸다).
          *     마감을 미래로 바꾸거나 `null`로 해제하면 `closed`에서 `open`으로 돌아간다.
          */
         patch: operations["updateMeet"];
@@ -140,7 +141,7 @@ export interface paths {
          *     본문을 읽지 못한 400은 404보다 먼저 날 수 있고, 429는 어느 단계에서든 난다.
          *
          *     - 이름 비교: NFC → 앞뒤 공백 제거 → 연속 공백 1칸 → 소문자. 길이 1~20은 코드 포인트 수.
-         *       제어·제로폭·양방향 제어 문자는 422.
+         *       제어·제로폭·양방향 제어 문자는 422. 단 ZWJ(U+200D)는 조합 이모지용으로 허용한다.
          *     - 슬롯: `0 <= cell < 날짜(요일) 수 × slotsPerDay`, 오름차순·중복 없음, `yes`와 `maybe`는 겹치지 않는다.
          *       `maybe`는 `date_only`에서만. 빈 `yes`는 허용.
          */
@@ -242,7 +243,10 @@ export interface components {
              */
             source?: "direct" | "respondent" | "search";
         };
-        /** @description 보낸 필드만 바꾼다. 값 규칙은 CreateMeetRequest와 같다. */
+        /**
+         * @description 보낸 필드만 바꾼다. 값 규칙은 CreateMeetRequest와 같다. 다만 날짜 31개 초과는
+         *     `edit_not_allowed` + `date_limit_exceeded`라서 스키마에 maxItems를 두지 않는다.
+         */
         UpdateMeetRequest: {
             title?: string;
             mode?: components["schemas"]["Mode"];
@@ -514,6 +518,7 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            429: components["responses"]["RateLimited"];
         };
     };
     deleteMeet: {
@@ -671,6 +676,7 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            429: components["responses"]["RateLimited"];
         };
     };
     putResponse: {
@@ -767,6 +773,7 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            429: components["responses"]["RateLimited"];
         };
     };
 }

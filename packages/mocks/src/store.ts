@@ -55,6 +55,8 @@ interface Record_ extends Settings {
   createdAt: string;
   updatedAt: string;
   layoutChangedAt: string;
+  /** 요일 모드 만료 기준. 응답을 지워도 앞당겨지지 않게 따로 둔다 */
+  lastActivityAt: string;
 }
 
 export interface Credentials {
@@ -149,6 +151,7 @@ export class MockStore {
       createdAt: at,
       updatedAt: at,
       layoutChangedAt: at,
+      lastActivityAt: at,
     };
     this.meets.set(meet.id, meet);
     return { meet: this.view(meet, "admin"), adminKey: meet.adminKey };
@@ -201,10 +204,16 @@ export class MockStore {
     if (deadlineChanged && patch.deadline && !this.deadlineInRange(patch, record.timezone)) {
       throw deny("deadline_out_of_range");
     }
+    // 날짜를 빼서 그대로 둔 마감이 마지막 날짜를 넘는 경우
+    const lastDate = patch.dates.at(-1);
+    if (!deadlineChanged && layoutChanged && patch.deadline && lastDate) {
+      if (dateIn(record.timezone, new Date(patch.deadline)) > lastDate) throw deny("deadline_out_of_range");
+    }
 
     if (layoutChanged || deadlineChanged || patch.title !== record.title) {
       const at = this.now().toISOString();
-      Object.assign(record, patch, { updatedAt: at, meetRev: record.meetRev + 1 });
+      Object.assign(record, patch);
+      this.touch(record, at);
       if (layoutChanged) Object.assign(record, { layoutRev: record.layoutRev + 1, layoutChangedAt: at });
     }
     return this.view(record, "admin");
@@ -329,11 +338,11 @@ export class MockStore {
     }
     this.checkWritable(record);
     const body = readBody();
-    if (!UUID.test(responderId)) throw invalid("responderId", "UUID여야 해요");
     this.checkLayoutRev(record, input.layoutRev(body), "participant");
+    if (!UUID.test(responderId)) throw invalid("responderId", "UUID여야 해요");
 
     const { name, key: nameKey } = input.name(body);
-    const availability = input.asObject(body.availability ?? {});
+    const availability = input.asObject(body.availability === undefined ? {} : body.availability);
     const yes = input.cells(availability, "yes");
     const maybe = input.cells(availability, "maybe") ?? [];
     if (!yes) throw invalid("availability.yes", "필수예요");
@@ -368,6 +377,7 @@ export class MockStore {
     };
     record.responses.set(responderId, stored);
     record.responseRev += 1;
+    record.lastActivityAt = at;
     return { response: this.response(layout, stored), created: !existing };
   }
 
@@ -382,7 +392,10 @@ export class MockStore {
       }
       if (existing) this.checkWritable(record);
     }
-    if (record.responses.delete(responderId)) record.responseRev += 1;
+    if (record.responses.delete(responderId)) {
+      record.responseRev += 1;
+      record.lastActivityAt = this.now().toISOString();
+    }
   }
 
   // ---------- 내부 ----------
@@ -408,6 +421,7 @@ export class MockStore {
 
   private touch(record: Record_, at: string): void {
     record.updatedAt = at;
+    record.lastActivityAt = at;
     record.meetRev += 1;
   }
 
@@ -451,11 +465,7 @@ export class MockStore {
     if (record.mode !== "weekday") {
       return Date.parse(`${record.dates[record.dates.length - 1]}T00:00:00Z`) + (RETENTION_DAYS + 1) * DAY_MS;
     }
-    const last = [...record.responses.values()].reduce(
-      (max, r) => (r.updatedAt > max ? r.updatedAt : max),
-      record.updatedAt,
-    );
-    return Date.parse(last) + RETENTION_DAYS * DAY_MS;
+    return Date.parse(record.lastActivityAt) + RETENTION_DAYS * DAY_MS;
   }
 
   private lockedDays(record: Record_): Set<string> {

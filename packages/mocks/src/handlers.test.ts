@@ -134,6 +134,13 @@ describe("권한·입력", () => {
     expect((await respond(id, { id: ID_B, token: TOKEN_B, name: "Kim Min" })).status).toBe(201);
   });
 
+  it("조합 이모지(ZWJ)는 되고 제로폭 공백은 422", async () => {
+    const { id } = await createMeet();
+    expect((await respond(id, { name: "\u{1F468}\u200D\u{1F469}" })).status).toBe(201);
+    expect((await respond(id, { id: ID_B, token: TOKEN_B, name: "a\u200Bb" })).status).toBe(422);
+    expect((await call("PUT", `/meets/${id}/responses/${ID_A}`, { token: TOKEN_A, body: { name: "x", layoutRev: 1, availability: null } })).status).toBe(400);
+  });
+
   it("101번째 응답은 409 meet_full, 기존 응답 수정은 된다", async () => {
     const { id } = await createMeet();
     const uuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
@@ -218,6 +225,13 @@ describe("모임 수정과 layoutRev", () => {
     expect((await patch({ title: "확정 뒤 이름" })).status).toBe(200);
   });
 
+  it("날짜를 빼서 마감이 범위를 벗어나면 거절한다", async () => {
+    const { id, admin } = await createMeet({ deadline: "2027-01-06T00:00:00Z" });
+    const res = await call("PATCH", `/meets/${id}`, { admin, body: { dates: ["2027-01-05"] } });
+    expect([res.status, res.data.reason]).toEqual([422, "deadline_out_of_range"]);
+    expect((await call("PATCH", `/meets/${id}`, { admin, body: { dates: ["2027-01-05"], deadline: null } })).status).toBe(200);
+  });
+
   it("마감이 지나면 423 meet_closed, 해제하면 다시 open", async () => {
     const { id, admin } = await createMeet({ deadline: "2026-12-26T05:00:00Z" });
     now = new Date("2026-12-26T06:00:00Z");
@@ -234,6 +248,15 @@ describe("만료·요약·픽스처", () => {
     now = new Date("2027-05-01T00:00:00Z");
     const res = await call("GET", `/meets/${id}`);
     expect([res.status, res.data.code]).toEqual([410, "expired"]);
+  });
+
+  it("요일 모드는 응답을 지워도 만료일이 앞당겨지지 않는다", async () => {
+    const { id, admin } = await createMeet({ mode: "weekday", dates: undefined, weekdays: ["mon"] });
+    now = new Date("2027-01-26T00:00:00Z");
+    await respond(id);
+    now = new Date("2027-01-27T00:00:00Z");
+    await call("DELETE", `/meets/${id}/responses/${ID_A}`, { admin });
+    expect((await call("GET", `/meets/${id}`)).data.expiresAt).toBe("2027-04-27T00:00:00.000Z");
   });
 
   it("요약에는 응답자 정보가 없고 내용이 바뀌면 version이 바뀐다", async () => {
