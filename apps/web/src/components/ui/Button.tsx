@@ -2,11 +2,11 @@ import { cx } from "./cx";
 
 // C-03 (시안 components.css `.btn`)
 const variants = {
-  primary: "bg-accent text-accent-fg enabled:hover:bg-accent-hover",
+  primary: "border-transparent bg-accent text-accent-fg enabled:hover:bg-accent-hover",
   secondary: "bg-surface text-text border-border-strong enabled:hover:bg-bg-subtle",
-  ghost: "text-accent-ink enabled:hover:bg-accent-subtle",
-  danger: "bg-danger text-danger-fg",
-  kakao: "bg-kakao-bg text-kakao-fg enabled:hover:brightness-95",
+  ghost: "border-transparent text-accent-ink enabled:hover:bg-accent-subtle",
+  danger: "border-transparent bg-danger text-danger-fg",
+  kakao: "border-transparent bg-kakao-bg text-kakao-fg enabled:hover:brightness-95",
 };
 
 export type ButtonProps = React.ComponentProps<"button"> & {
@@ -39,7 +39,7 @@ export function Button({
       // preventDefault: loading 중인 submit 버튼이 폼을 다시 보내지 않게
       onClick={loading ? (e) => e.preventDefault() : onClick}
       className={cx(
-        "inline-flex items-center justify-center gap-2 border border-transparent px-4 font-semibold whitespace-nowrap",
+        "inline-flex items-center justify-center gap-2 border px-4 font-semibold whitespace-nowrap",
         "transition-[background-color,border-color,transform] duration-120 ease-out enabled:active:scale-[0.98] motion-reduce:transition-none",
         "disabled:bg-bg-subtle disabled:text-text-subtle disabled:border-border disabled:cursor-not-allowed",
         size === "lg" ? "min-h-[52px] rounded-lg text-[16px] leading-[22px]" : "rounded-md min-h-[44px] text-[15px] leading-[22px]",
