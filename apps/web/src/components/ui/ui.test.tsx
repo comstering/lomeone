@@ -133,6 +133,24 @@ describe("Toast", () => {
     expect(status()).toBe("");
   });
 
+  it("포커스가 있으면 마우스가 나가도 남고, 마우스가 있으면 blur 돼도 남는다", () => {
+    setup();
+    fireEvent.click(screen.getByText("액션"));
+    const button = screen.getByRole("button", { name: "알리기" });
+    fireEvent.focus(button);
+    fireEvent.pointerEnter(button.parentElement!);
+    fireEvent.pointerLeave(button.parentElement!);
+    wait(10_000);
+    expect(status()).toContain("확정을 취소했어요");
+    fireEvent.pointerEnter(button.parentElement!);
+    fireEvent.blur(button);
+    wait(10_000);
+    expect(status()).toContain("확정을 취소했어요");
+    fireEvent.pointerLeave(button.parentElement!);
+    wait(6000);
+    expect(status()).toBe("");
+  });
+
   it("액션이 있으면 6초, 포커스가 있는 동안은 남는다", () => {
     setup();
     fireEvent.click(screen.getByText("액션"));

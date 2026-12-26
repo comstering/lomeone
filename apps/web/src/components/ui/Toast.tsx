@@ -25,11 +25,14 @@ export function useToast() {
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<ToastState | null>(null);
-  // 액션에 포커스·마우스가 올라가 있는 동안은 사라지지 않는다
-  const [held, setHeld] = useState(false);
+  // 액션에 포커스·마우스가 올라가 있는 동안은 사라지지 않는다. 한쪽이 빠져도 다른 쪽이 남으면 유지
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const held = hovered || focused;
 
   const show = useCallback((message: string, options?: ToastOptions) => {
-    setHeld(false);
+    setHovered(false);
+    setFocused(false);
     setToast((prev) => ({ ...options, message, id: (prev?.id ?? 0) + 1 }));
   }, []);
 
@@ -54,10 +57,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               "ui-toast bg-text text-bg rounded-pill shadow-sheet py-3 pl-[18px] text-[14px] leading-[24px] font-semibold",
               action ? "pointer-events-auto flex w-max items-center gap-3 pr-2 text-left" : "pr-[18px] text-center",
             )}
-            onPointerEnter={action && (() => setHeld(true))}
-            onPointerLeave={action && (() => setHeld(false))}
-            onFocus={action && (() => setHeld(true))}
-            onBlur={action && (() => setHeld(false))}
+            onPointerEnter={action && (() => setHovered(true))}
+            onPointerLeave={action && (() => setHovered(false))}
+            onFocus={action && (() => setFocused(true))}
+            onBlur={action && (() => setFocused(false))}
           >
             <span>{toast.message}</span>
             {action && (

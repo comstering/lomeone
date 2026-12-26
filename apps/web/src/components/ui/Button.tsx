@@ -2,11 +2,11 @@ import { cx } from "./cx";
 
 // C-03 (시안 components.css `.btn`)
 const variants = {
-  primary: "border-transparent bg-accent text-accent-fg enabled:hover:bg-accent-hover",
-  secondary: "bg-surface text-text border-border-strong enabled:hover:bg-bg-subtle",
-  ghost: "border-transparent text-accent-ink enabled:hover:bg-accent-subtle",
+  primary: "border-transparent bg-accent text-accent-fg enabled:not-aria-busy:hover:bg-accent-hover",
+  secondary: "bg-surface text-text border-border-strong enabled:not-aria-busy:hover:bg-bg-subtle",
+  ghost: "border-transparent text-accent-ink enabled:not-aria-busy:hover:bg-accent-subtle",
   danger: "border-transparent bg-danger text-danger-fg",
-  kakao: "border-transparent bg-kakao-bg text-kakao-fg enabled:hover:brightness-95",
+  kakao: "border-transparent bg-kakao-bg text-kakao-fg enabled:not-aria-busy:hover:brightness-95",
 };
 
 // sm은 배너 안 버튼(시안 `.banner .btn`)
@@ -47,7 +47,7 @@ export function Button({
       onClick={loading ? (e) => e.preventDefault() : onClick}
       className={cx(
         "inline-flex items-center justify-center gap-2 border font-semibold whitespace-nowrap",
-        "transition-[background-color,border-color,transform] duration-120 ease-out enabled:active:scale-[0.98] motion-reduce:transition-none",
+        "transition-[background-color,border-color,transform] duration-120 ease-out enabled:not-aria-busy:active:scale-[0.98] motion-reduce:transition-none",
         "disabled:bg-bg-subtle disabled:text-text-subtle disabled:border-border disabled:cursor-not-allowed",
         sizes[size],
         block && "w-full",
