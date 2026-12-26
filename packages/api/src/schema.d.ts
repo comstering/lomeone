@@ -136,7 +136,8 @@ export interface paths {
          *     같은 responderId가 이름을 바꿀 수 있다(잠정 D-38). 응답은 모임당 100명까지, 넘으면 409 `meet_full`(R-03-10).
          *     확정된 모임이면 423 `meet_confirmed`. 마감 후(P1)는 423 `meet_closed`.
          *
-         *     검사 순서: 404/410 → 403 → 423 → 409 `layout_changed` → 422 → 409 `name_taken` → 409 `meet_full`.
+         *     검사 순서: 404/410 → 403 → 423(`meet_confirmed`·`meet_closed`) → 409 `layout_changed` → 422 → 409 `name_taken` → 409 `meet_full`.
+         *     본문을 읽지 못한 400은 404보다 먼저 날 수 있고, 429는 어느 단계에서든 난다.
          *
          *     - 이름 비교: NFC → 앞뒤 공백 제거 → 연속 공백 1칸 → 소문자. 길이 1~20은 코드 포인트 수.
          *       제어·제로폭·양방향 제어 문자는 422.
@@ -219,7 +220,7 @@ export interface components {
             mode: components["schemas"]["Mode"];
             /** @description mode=datetime|date_only. 1~31개, 오름차순·중복 없음, 모임 시간대 기준 오늘 이후. */
             dates?: string[];
-            /** @description mode=weekday. 서버는 월→일 순으로 정렬해 저장·반환한다. */
+            /** @description mode=weekday. 요청 순서는 상관없고, 응답과 인덱스는 항상 월→일 순이다. */
             weekdays?: components["schemas"]["Weekday"][];
             /** @default 09:00 */
             timeStart: string;
