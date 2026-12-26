@@ -1,0 +1,134 @@
+/* 시트·토스트의 위치와 움직임 (시안 components.css C-14·C-15) */
+.ui-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--scrim);
+}
+
+.ui-sheet {
+  position: fixed;
+  z-index: 50;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 85dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  padding: var(--s-3) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom));
+}
+
+.ui-sheet:focus {
+  outline: none;
+}
+
+.ui-sheet-tall {
+  max-height: 92dvh;
+}
+
+.ui-sheet[data-state="open"] {
+  animation: ui-slide-up var(--t-sheet);
+}
+.ui-sheet[data-state="closed"] {
+  animation: ui-slide-down var(--t-sheet) forwards;
+}
+.ui-scrim[data-state="open"] {
+  animation: ui-fade-in var(--t-sheet);
+}
+.ui-scrim[data-state="closed"] {
+  animation: ui-fade-out var(--t-sheet) forwards;
+}
+
+@media (min-width: 768px) {
+  .ui-sheet {
+    top: 50%;
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    width: 440px;
+    transform: translate(-50%, -50%);
+    border-radius: var(--r-xl);
+    padding-top: var(--s-6);
+    padding-bottom: var(--s-6);
+  }
+  .ui-handle {
+    display: none;
+  }
+  .ui-sheet[data-state="open"] {
+    animation: ui-pop-in var(--t-sheet);
+  }
+  .ui-sheet[data-state="closed"] {
+    animation: ui-pop-out var(--t-sheet) forwards;
+  }
+}
+
+.ui-toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--bar-h) + 12px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--s-4);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .ui-toast-region {
+    bottom: 24px;
+  }
+}
+
+.ui-toast {
+  max-width: 100%;
+  animation: ui-toast-in 200ms ease-out;
+}
+
+@keyframes ui-slide-up {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes ui-slide-down {
+  to {
+    transform: translateY(105%);
+  }
+}
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.98);
+  }
+}
+@keyframes ui-pop-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.98);
+  }
+}
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ui-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-sheet,
+  .ui-scrim,
+  .ui-toast {
+    animation: none !important;
+  }
+}

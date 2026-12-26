@@ -33,7 +33,8 @@
 | --- | --- |
 | W-0~W-6 (설계·골격·core·API 타입·토큰) | 머지 (PR #12~#24) |
 | W-7 SlotGrid + INP | 머지 (PR #25) |
-| W-5 계약 v0.2 + MSW 목 | PR #28 검수 대기 (DEV-19~22) |
+| W-5 계약 v0.2 + MSW 목 | 머지 (PR #28, DEV-19~22) |
+| W-9 공통 UI | `feat/common-ui` — 검수·PR 단계 (DEV-24) |
 
 ### W-7 결과 (상세는 DEV-18)
 - 랩 INP(헤드리스 Chromium, M1 Pro, 프로덕션 빌드, 360px, CPU 4x 스로틀, 5회): 5일×28칸 p75 32ms·최대 32ms, 31일×48칸(1,488칸) p75 40ms·최대 56ms. CPU 6x의 1,488칸은 p75 48ms·최대 72ms. **실기기·카톡 인앱 값이 아니다.**
@@ -88,6 +89,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-26 | W-9(`feat/common-ui`): Button·TextField·Chip·Badge·Banner·Toast·Sheet와 `/proto/ui`. web 테스트 27건 |
 | 2026-12-26 | W-5(`feat/mocks-contract-v02`): 계약 v0.2(DEV-19~21), `packages/mocks`(MSW 3) + `MockGate`. Vitest 14건, 개발 서버 + Chrome에서 200·201·304·410 확인, 끈 빌드에 목 코드 없음 확인 |
 | 2026-12-26 | design #3 반영(`feat/design-tokens-switch-toast`): 스위치·토스트 액션 토큰 3종, `sm:` 제거, `/tokens` 견본. typecheck·lint·test·build 통과 |
 | 2026-12-25 | W-7 검수 반영: 가로로 넘긴 상태의 안 보이는 날짜 칠하기 차단, 자동 스크롤 방향 조건, 열 폭 소수 처리, 수정키·키 반복·캡처 상실 처리, 라이브 리전 문구를 DESIGN-SPEC §4에 맞춤. 회귀 테스트 추가(web 22건), 헤드리스 Chromium 터치로 재현 시나리오 확인 |

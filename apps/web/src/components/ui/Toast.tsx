@@ -1,0 +1,79 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+
+import { cx } from "./cx";
+import "./ui.css";
+
+// C-14 (시안 `.toast`). 3초, 액션이 있으면 6초 (DESIGN-SPEC §8-19). 한 번에 하나만 보인다
+export interface ToastOptions {
+  action?: { label: string; onClick: () => void };
+}
+
+interface ToastState extends ToastOptions {
+  id: number;
+  message: string;
+}
+
+const Context = createContext<((message: string, options?: ToastOptions) => void) | null>(null);
+
+export function useToast() {
+  const show = useContext(Context);
+  if (!show) throw new Error("ToastProvider가 필요해요");
+  return show;
+}
+
+export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const [toast, setToast] = useState<ToastState | null>(null);
+  // 액션에 포커스·마우스가 올라가 있는 동안은 사라지지 않는다
+  const [held, setHeld] = useState(false);
+
+  const show = useCallback((message: string, options?: ToastOptions) => {
+    setHeld(false);
+    setToast((prev) => ({ ...options, message, id: (prev?.id ?? 0) + 1 }));
+  }, []);
+
+  useEffect(() => {
+    if (!toast || held) return;
+    const timer = setTimeout(() => setToast(null), toast.action ? 6000 : 3000);
+    return () => clearTimeout(timer);
+  }, [toast, held]);
+
+  const action = toast?.action;
+
+  return (
+    <Context.Provider value={show}>
+      {children}
+      {/* 라이브 리전은 항상 있어야 스크린리더가 새 문구를 읽는다 */}
+      <div role="status" className="ui-toast-region">
+        {toast && (
+          <div
+            key={toast.id}
+            className={cx(
+              "ui-toast bg-text text-bg rounded-pill shadow-sheet py-3 pl-[18px] text-[14px] leading-[20px] font-semibold",
+              action ? "pointer-events-auto flex w-max items-center gap-3 pr-2 text-left" : "pr-[18px] text-center",
+            )}
+            onPointerEnter={action && (() => setHeld(true))}
+            onPointerLeave={action && (() => setHeld(false))}
+            onFocus={action && (() => setHeld(true))}
+            onBlur={action && (() => setHeld(false))}
+          >
+            <span>{toast.message}</span>
+            {action && (
+              <button
+                type="button"
+                className="bg-toast-act-bg text-toast-act-fg text-caption rounded-pill min-h-[32px] cursor-pointer px-[14px] font-bold whitespace-nowrap"
+                onClick={() => {
+                  setToast(null);
+                  action.onClick();
+                }}
+              >
+                {action.label}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    </Context.Provider>
+  );
+}
