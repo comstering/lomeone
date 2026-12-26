@@ -7,7 +7,7 @@
 ## 0. 30초 요약
 - **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `../lomeone-prd/`(PRD v1.4), 시안 `../lomeone-design/`(v0.4).
 - **스택(확정)**: Next.js 16 App Router · Vercel · Tailwind 4 · SWR 폴링 · OpenAPI 계약 + MSW 목. 백엔드는 별도(이 레포는 프론트 전용).
-- **지금 단계**: W-0~W-7 머지(W-5는 PR #28). W-8(데이터 계층)은 `feat/data-layer`, W-9(공통 UI)는 `feat/common-ui` — 둘 다 검수·PR 단계. W-9는 Chrome 캡처 전에는 PR을 올리지 않는다. 둘이 머지되면 첫 화면 W-10.
+- **지금 단계**: W-0~W-7 머지(W-5는 PR #28). W-8(데이터 계층)은 `feat/data-layer`, W-9(공통 UI)는 `feat/common-ui` — 둘 다 검수·PR 단계. W-9는 검수 통과·Chrome 캡처를 마쳤다. 둘이 머지되면 첫 화면 W-10.
 - **작업 방식**: 단위(W-n) 하나 = PR 하나. `code-reviewer` 검수 통과 후 PR을 올리고 멈춘다. 순서·완료 기준은 **`ROADMAP.md`**가 단일 출처. 쌓는 PR은 만들지 않는다.
 - **방향(2026-12-25 사용자 결정)**: Phase 1부터 순차 진행.
 
