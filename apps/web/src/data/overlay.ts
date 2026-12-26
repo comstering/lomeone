@@ -14,7 +14,11 @@ export function overlayMeet(meet: Meet, state: WriteState | undefined): Meet {
     return { ...meet, status: closed ? "closed" : "open", confirmation: null };
   }
   if (item?.kind !== "confirm") return meet;
-  const { cells, startTime = null, endTime = null } = item.body;
+  const { startTime = null, endTime = null } = item.body;
+  const cells =
+    item.body.layoutRev === meet.layoutRev
+      ? item.body.cells
+      : remapCells(item.layout, layoutOf(meet), item.body.cells).cells;
   const previous = meet.confirmation ? { cells: meet.confirmation.cells } : null;
   return { ...meet, status: "confirmed", confirmation: { cells, startTime, endTime, previous } };
 }

@@ -1,7 +1,8 @@
 import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError } from "./api";
+import { ApiError, type Meet } from "./api";
+import { overlayMeet } from "./overlay";
 import { BASE, createMeet, newLayer, server, store } from "./test-server";
 import { slotKey } from "./write-queue";
 
@@ -176,5 +177,37 @@ describe("쓰기 대기열", () => {
     await layer.deleteMeet(meet.id);
     expect(layer.storage.myMeets()).toEqual([]);
     await expect(layer.api.getMeet(meet.id)).rejects.toMatchObject({ kind: "deleted" });
+  });
+});
+
+describe("overlay", () => {
+  it("전송 중인 확정은 새 레이아웃의 칸으로 옮겨 보여 준다", async () => {
+    const layer = newLayer();
+    const { meet } = await createMeet(layer);
+    const wider: Meet = await layer.updateMeet(meet.id, { timeStart: "17:00" });
+    const item = {
+      kind: "confirm" as const,
+      meetId: meet.id,
+      savedAt: "2026-12-26T03:00:00Z",
+      layout: { days: meet.dates!, time: { start: "18:00", end: "20:00" } },
+      body: { cells: [0, 1], layoutRev: meet.layoutRev },
+    };
+    expect(overlayMeet(wider, { item, status: "sending" }).confirmation?.cells).toEqual([2, 3]);
+  });
+});
+
+describe("대기열 정지", () => {
+  it("멈춘 동안은 다시 보내지 않고, 다시 켜면 보낸다", async () => {
+    const layer = newLayer();
+    const { meet } = await createMeet(layer);
+    server.use(http.put(`${BASE}/meets/:id/responses/:rid`, () => HttpResponse.error(), { once: true }));
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    layer.submitResponse(meet, { name: "민수", yes: [0] });
+    await idle(layer);
+    layer.queue.pause();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(layer.queue.snapshot().get(slotKey(meet.id, "response"))?.status).toBe("retrying");
+    layer.queue.resume();
+    await vi.waitFor(() => expect(layer.queue.snapshot().size).toBe(0));
   });
 });

@@ -9,6 +9,7 @@ import { overlayMeet, overlayResponses } from "./overlay";
 import { slotKey, type WriteState } from "./write-queue";
 
 const POLL_MS = 7000;
+const MAX_RETRY_MS = 30_000;
 
 const Context = createContext<DataLayer | null>(null);
 
@@ -20,22 +21,51 @@ export function DataProvider({ children, layer }: { children: React.ReactNode; l
   const { mutate } = useSWRConfig();
 
   useEffect(() => {
+    const meets = (meetId: string) => (key: unknown) => Array.isArray(key) && key[0] === "meet" && key[1] === meetId;
+    const reload = async (meetId: string) => {
+      await Promise.all([mutate(meets(meetId)), mutate(responsesKey(meetId))]);
+    };
+    const update = (meetId: string, change: (list: ResponseList) => ResponseList) =>
+      mutate<ResponseList>(responsesKey(meetId), (list) => list && change(list), { revalidate: false });
+
     data.connect({
+      reload,
       setMeet: (meet) =>
-        void mutate((key) => Array.isArray(key) && key[0] === "meet" && key[1] === meet.id, meet, {
-          revalidate: false,
-        }),
-      updateResponses: (meetId, update) =>
-        void mutate<ResponseList>(responsesKey(meetId), (list) => list && update(list), { revalidate: false }),
+        // 그 사이 더 새 레이아웃을 읽었으면 되돌리지 않는다. 어느 쪽이든 다시 읽는다
+        void mutate<Meet>(
+          meets(meet.id),
+          (cached) => (cached && cached.layoutRev > meet.layoutRev ? cached : meet),
+          { revalidate: true },
+        ),
+      async saveResponse(meetId, saved, layoutRev) {
+        await update(meetId, (list) =>
+          // 다른 레이아웃의 인덱스는 섞지 않는다
+          list.layoutRev !== layoutRev
+            ? list
+            : {
+                ...list,
+                responses: list.responses.some((r) => r.id === saved.id)
+                  ? list.responses.map((r) => (r.id === saved.id ? saved : r))
+                  : [...list.responses, saved],
+              },
+        );
+        await reload(meetId);
+      },
+      removeResponse: (meetId, responderId) =>
+        void update(meetId, (list) => ({ ...list, responses: list.responses.filter((r) => r.id !== responderId) })).then(
+          () => mutate(responsesKey(meetId)),
+        ),
     });
   }, [data, mutate]);
 
   useEffect(() => {
+    data.queue.resume();
     data.restore();
     const retry = () => data.queue.retry();
     window.addEventListener("online", retry);
     document.addEventListener("visibilitychange", retry);
     return () => {
+      data.queue.pause();
       window.removeEventListener("online", retry);
       document.removeEventListener("visibilitychange", retry);
     };
@@ -54,7 +84,12 @@ function usePolled<T>(key: readonly unknown[], fetcher: () => Promise<T>) {
   const [stopped, setStopped] = useState(false);
   const result = useSWR<T, ApiError>(key, fetcher, {
     refreshInterval: stopped ? 0 : POLL_MS,
-    shouldRetryOnError: (error: ApiError) => error.retryable,
+    // SWR은 오류가 있는 동안 refreshInterval을 건너뛴다. 기본 지수 백오프는 수 분까지 늘어 직접 정한다 (DEV-3)
+    onErrorRetry: (error: ApiError, _key, _config, revalidate, { retryCount }) => {
+      if (!error.retryable) return;
+      const backoff = Math.min(POLL_MS * 2 ** (retryCount - 1), MAX_RETRY_MS);
+      setTimeout(() => void revalidate({ retryCount }), Math.max(backoff, error.retryAfterMs ?? 0));
+    },
   });
   // 만료·삭제·없음은 다시 물어도 같으니 폴링을 멈춘다
   const permanent = result.error ? !result.error.retryable : false;

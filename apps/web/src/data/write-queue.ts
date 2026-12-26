@@ -20,7 +20,8 @@ export interface WriteState {
 
 export interface WriteQueueOptions {
   send: (item: WriteItem) => Promise<unknown>;
-  onSent: (item: WriteItem, result: unknown) => void;
+  /** 끝날 때까지 덧칠(대기열 항목)을 남겨 둔다 */
+  onSent: (item: WriteItem, result: unknown) => void | Promise<void>;
   onLayoutChanged: (meet: Meet) => void;
   /** 새로고침에 대비해 응답만 남긴다. 확정은 오래 지난 뒤 다시 보내면 남의 변경을 덮을 수 있다 */
   persist: (items: WriteItem[]) => void;
@@ -43,6 +44,7 @@ export class WriteQueue {
   private entries = new Map<string, Entry>();
   private listeners = new Set<() => void>();
   private view: ReadonlyMap<string, WriteState> = new Map();
+  private paused = false;
 
   constructor(private readonly options: WriteQueueOptions) {}
 
@@ -64,6 +66,19 @@ export class WriteQueue {
     }
     this.changed();
     this.run(key);
+  }
+
+  /** 화면에서 내려간 동안은 아무것도 보내지 않고 아웃박스도 건드리지 않는다 */
+  pause(): void {
+    this.paused = true;
+    for (const entry of this.entries.values()) clearTimeout(entry.timer);
+  }
+
+  resume(): void {
+    if (!this.paused) return;
+    this.paused = false;
+    this.retry();
+    for (const key of this.entries.keys()) this.run(key);
   }
 
   /** 기다리는 재시도를 지금 보낸다 (다시 시도 버튼, 네트워크 복구) */
@@ -89,7 +104,7 @@ export class WriteQueue {
 
   private run(key: string): void {
     const entry = this.entries.get(key);
-    if (!entry || entry.running) return;
+    if (this.paused || !entry || entry.running || entry.status !== "sending") return;
     entry.running = this.attempt(key, entry).finally(() => {
       entry.running = undefined;
       // 보내는 동안 새 요청이 들어온 경우
@@ -103,7 +118,7 @@ export class WriteQueue {
     try {
       const result = await this.options.send(item);
       if (this.entries.get(key) !== entry) return;
-      this.options.onSent(item, result);
+      await this.options.onSent(item, result);
       if (stale()) return;
       this.entries.delete(key);
     } catch (cause) {
@@ -125,7 +140,7 @@ export class WriteQueue {
         entry.status = "retrying";
         const backoff = BACKOFF_MS[Math.min(entry.attempt, BACKOFF_MS.length - 1)]!;
         entry.attempt += 1;
-        entry.timer = setTimeout(() => this.retry(key), Math.max(backoff, error.retryAfterMs ?? 0));
+        if (!this.paused) entry.timer = setTimeout(() => this.retry(key), Math.max(backoff, error.retryAfterMs ?? 0));
       } else {
         entry.status = "failed";
       }
@@ -137,9 +152,11 @@ export class WriteQueue {
     this.view = new Map(
       [...this.entries].map(([key, { item, status, error }]) => [key, { item, status, error }]),
     );
-    this.options.persist(
-      [...this.entries.values()].filter((e) => e.item.kind === "response" && e.status !== "failed").map((e) => e.item),
-    );
+    if (!this.paused) {
+      this.options.persist(
+        [...this.entries.values()].filter((e) => e.item.kind === "response" && e.status !== "failed").map((e) => e.item),
+      );
+    }
     for (const listener of this.listeners) listener();
   }
 }

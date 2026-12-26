@@ -1,5 +1,6 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
-import { http, HttpResponse, delay } from "msw";
+import { createHandlers } from "@lomeone/mocks";
+import { delay, getResponse, http, HttpResponse } from "msw";
 import { SWRConfig } from "swr";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -30,6 +31,7 @@ function Probe({ id }: { id: string }) {
         names: responses?.responses.map((r) => `${r.name}:${r.availability.yes.join(",")}`),
         error: error?.kind,
         saving: saving.response?.status,
+        viewer: meet?.viewer,
       })}
     </div>
   );
@@ -104,5 +106,89 @@ describe("useMeetData", () => {
     await vi.waitFor(() => expect(out().error).toBe("deleted"));
     await act(() => vi.advanceTimersByTimeAsync(POLL * 4));
     expect(calls).toBeLessThanOrEqual(1);
+  });
+
+  const listUrl = `${BASE}/meets/:id/responses`;
+  const putUrl = `${BASE}/meets/:id/responses/:rid`;
+
+  async function shownMeet() {
+    const layer = newLayer();
+    const { meet } = await createMeet(layer);
+    show(layer, meet.id);
+    await vi.waitFor(() => expect(out().names).toEqual([]));
+    return { layer, meet };
+  }
+
+  it("옛 레이아웃으로 저장한 응답을 새 목록에 섞지 않는다", async () => {
+    const { layer, meet } = await shownMeet();
+    server.use(
+      http.put(
+        putUrl,
+        async ({ request }) => {
+          const saved = await getResponse(createHandlers(store), request.clone());
+          await delay(8000);
+          return saved;
+        },
+        { once: true },
+      ),
+    );
+    act(() => layer.submitResponse(meet, { name: "민수", yes: [0] }));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    await act(() => layer.updateMeet(meet.id, { timeStart: "17:00" }));
+    await act(() => vi.advanceTimersByTimeAsync(9000));
+    await vi.waitFor(() => expect(out().saving).toBeUndefined());
+    expect(out().names).toEqual(["민수:2"]);
+  });
+
+  it("layout_changed 재전송 뒤 새 목록이 늦어도 내 응답이 사라지지 않는다", async () => {
+    const { layer, meet } = await shownMeet();
+    await layer.api.updateMeet(meet.id, layer.storage.adminKey(meet.id), { timeStart: "17:00" });
+    server.use(
+      http.get(listUrl, async () => {
+        await delay(400);
+      }),
+    );
+    act(() => layer.submitResponse(meet, { name: "민수", yes: [0] }));
+    const seen: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      await act(() => vi.advanceTimersByTimeAsync(50));
+      seen.push(out().names.length);
+    }
+    expect(seen.every((n) => n === 1)).toBe(true);
+    await vi.waitFor(() => expect(out().names).toEqual(["민수:2"]));
+    // 409를 거쳐도 총무 화면이 참여자로 바뀌지 않는다
+    expect(out().viewer).toBe("admin");
+  });
+
+  it("첫 목록보다 쓰기가 먼저 끝나도 화면이 비지 않는다", async () => {
+    const layer = newLayer();
+    const { meet } = await createMeet(layer);
+    server.use(
+      http.get(listUrl, async () => {
+        await delay(500);
+      }, { once: true }),
+    );
+    show(layer, meet.id);
+    act(() => layer.submitResponse(meet, { name: "민수", yes: [0] }));
+    await act(() => vi.advanceTimersByTimeAsync(1500));
+    await vi.waitFor(() => expect(out().names).toEqual(["민수:0"]));
+  });
+
+  it("오류가 이어져도 30초 안에 다시 읽는다", async () => {
+    const layer = newLayer();
+    const { meet } = await createMeet(layer);
+    let calls = 0;
+    server.use(
+      http.get(listUrl, () => {
+        calls += 1;
+        return HttpResponse.error();
+      }),
+    );
+    show(layer, meet.id);
+    await act(() => vi.advanceTimersByTimeAsync(5 * 60_000));
+    expect(calls).toBeGreaterThanOrEqual(10);
+    server.resetHandlers();
+    await act(() => vi.advanceTimersByTimeAsync(31_000));
+    await vi.waitFor(() => expect(out().error).toBeUndefined());
   });
 });

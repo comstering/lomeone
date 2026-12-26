@@ -90,7 +90,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
-| 2026-12-26 | W-8(`feat/data-layer`): API 래퍼·SWR 폴링 훅·낙관적 쓰기 대기열·아웃박스·storage, `Layout` 변환을 `core`로 이동. 테스트 core 68·mocks 17·web 46 |
+| 2026-12-26 | W-8(`feat/data-layer`): API 래퍼·SWR 폴링 훅·낙관적 쓰기 대기열·아웃박스·storage, `Layout` 변환을 `core`로 이동. 테스트 core 68·mocks 17·web 52 |
 | 2026-12-26 | W-5(`feat/mocks-contract-v02`): 계약 v0.2(DEV-19~21), `packages/mocks`(MSW 3) + `MockGate`. Vitest 14건, 개발 서버 + Chrome에서 200·201·304·410 확인, 끈 빌드에 목 코드 없음 확인 |
 | 2026-12-26 | design #3 반영(`feat/design-tokens-switch-toast`): 스위치·토스트 액션 토큰 3종, `sm:` 제거, `/tokens` 견본. typecheck·lint·test·build 통과 |
 | 2026-12-25 | W-7 검수 반영: 가로로 넘긴 상태의 안 보이는 날짜 칠하기 차단, 자동 스크롤 방향 조건, 열 폭 소수 처리, 수정키·키 반복·캡처 상실 처리, 라이브 리전 문구를 DESIGN-SPEC §4에 맞춤. 회귀 테스트 추가(web 22건), 헤드리스 Chromium 터치로 재현 시나리오 확인 |

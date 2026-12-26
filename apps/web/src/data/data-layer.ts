@@ -4,7 +4,7 @@ import type { Schemas } from "@lomeone/api";
 import { createAppStorage, type AppStorage } from "@/lib/storage/app-storage";
 import { createSafeStorage } from "@/lib/storage/safe-storage";
 
-import { ApiError, createApi, type Api, type Meet, type MeetResponse, type ResponseList } from "./api";
+import { ApiError, createApi, type Api, type Meet, type MeetResponse } from "./api";
 import { layoutOf } from "./meet-layout";
 import { slotKey, WriteQueue, type WriteItem } from "./write-queue";
 
@@ -14,8 +14,13 @@ export const responsesKey = (id: string) => ["responses", id] as const;
 
 /** 캐시를 서버 값으로 바꾸는 방법. React 쪽에서 SWR mutate로 꽂는다 */
 export interface Cache {
+  /** 서버가 준 최신 모임을 넣는다 */
   setMeet(meet: Meet): void;
-  updateResponses(meetId: string, update: (list: ResponseList) => ResponseList): void;
+  /** 모임·응답을 다시 읽는다 */
+  reload(meetId: string): Promise<void>;
+  /** 저장된 응답을 반영한다. 새 목록을 읽을 때까지 기다린다 */
+  saveResponse(meetId: string, saved: MeetResponse, layoutRev: number): Promise<void>;
+  removeResponse(meetId: string, responderId: string): void;
 }
 
 /** 저장해 둔 응답이 이보다 오래되면 다시 보내지 않는다 (DEV-23) */
@@ -28,7 +33,12 @@ export interface DataLayerOptions {
 }
 
 export function createDataLayer({ baseUrl, storage = createAppStorage(createSafeStorage()), api = createApi({ baseUrl }) }: DataLayerOptions) {
-  let cache: Cache = { setMeet: () => {}, updateResponses: () => {} };
+  let cache: Cache = {
+    setMeet: () => {},
+    reload: async () => {},
+    saveResponse: async () => {},
+    removeResponse: () => {},
+  };
 
   const send = (item: WriteItem): Promise<unknown> => {
     if (item.kind === "response") {
@@ -45,17 +55,12 @@ export function createDataLayer({ baseUrl, storage = createAppStorage(createSafe
 
   const queue = new WriteQueue({
     send,
-    onSent: (item, result) => {
-      if (item.kind !== "response") return cache.setMeet(result as Meet);
-      const saved = result as MeetResponse;
-      cache.updateResponses(item.meetId, (list) => ({
-        ...list,
-        responses: list.responses.some((r) => r.id === saved.id)
-          ? list.responses.map((r) => (r.id === saved.id ? saved : r))
-          : [...list.responses, saved],
-      }));
-    },
-    onLayoutChanged: (meet) => cache.setMeet(meet),
+    onSent: (item, result) =>
+      item.kind === "response"
+        ? cache.saveResponse(item.meetId, result as MeetResponse, item.body.layoutRev)
+        : cache.setMeet(result as Meet),
+    // 409 본문의 meet은 viewer가 participant일 수 있어 캐시에 넣지 않고 다시 읽는다
+    onLayoutChanged: (meet) => void cache.reload(meet.id),
     persist: (items) => storage.saveOutbox(items),
   });
 
@@ -127,10 +132,7 @@ export function createDataLayer({ baseUrl, storage = createAppStorage(createSafe
         adminKey: storage.adminKey(meetId),
         token: mine ? identity.token : undefined,
       });
-      cache.updateResponses(meetId, (list) => ({
-        ...list,
-        responses: list.responses.filter((r) => r.id !== responderId),
-      }));
+      cache.removeResponse(meetId, responderId);
     },
 
     async deleteMeet(meetId: string) {
