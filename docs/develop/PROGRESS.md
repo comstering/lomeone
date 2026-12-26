@@ -22,6 +22,7 @@
 - 레포 위치는 `lomeone-agents/lomeone`. **작업은 `lomeone-agents/.worktrees/` 아래 worktree에서** 하고 메인 체크아웃은 건드리지 않는다. `~/Programming/lomeone*`은 옛 위치라 쓰지 않는다.
 - `apps/web/AGENTS.md`: Next 16은 기존 지식과 다르다 → 코딩 전 `apps/web/node_modules/next/dist/docs/`를 읽는다. 루트 `AGENTS.md`: Turborepo도 설치 버전 문서를 먼저 읽는다.
 - 스킬은 `.claude/skills/`. 필요하면 `skill-finder` 절차로 직접 추가하고 루트 `CLAUDE.md`에 기록한다.
+- Next는 16.4.1 (2026-12-26, critical 권고 GHSA-2464-fhr4-w9xw·GHSA-673q-mjm6-r5xr 대응). `pnpm audit --prod`에 next moderate 7건(패치 >=16.4.5)이 남아 있다. `next build`·`dev` 첫 실행이 취약점 알림으로 멈추면 같은 명령을 다시 실행한다.
 - INP 측정은 `pnpm build` → `pnpm --filter @lomeone/web start` → `pnpm --filter @lomeone/web measure:inp`. 처음이면 `apps/web`에서 `pnpm exec playwright install chromium`.
 
 ## 3. 현재 상태
