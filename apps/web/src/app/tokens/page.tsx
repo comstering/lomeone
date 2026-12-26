@@ -138,7 +138,7 @@ export default function TokensPage() {
             <div className="bg-switch-knob rounded-pill size-[26px] shadow-card" />
           </div>
           <div className="bg-text text-bg rounded-pill flex items-center gap-3 py-3 pr-2 pl-[18px] shadow-sheet">
-            <span className="text-label">확정했어요</span>
+            <span className="text-[14px] font-semibold">확정했어요</span>
             <button type="button" className="bg-toast-act-bg text-toast-act-fg text-caption rounded-pill min-h-8 px-[14px] font-bold">
               되돌리기
             </button>

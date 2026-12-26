@@ -2,12 +2,12 @@
 
 > **새 세션은 이 파일부터 읽는다.** 그다음 `DECISIONS.md` → `OPEN-QUESTIONS.md` → `ARCHITECTURE.md` → `CLAUDE.md`(규칙).
 > 작업 단위가 끝날 때마다 §3·§4·§6을 **그 자리에서** 갱신한다. 세션은 언제 끊길지 모른다.
-> 최종 갱신: 2026-12-25 (W-7 SlotGrid)
+> 최종 갱신: 2026-12-26
 
 ## 0. 30초 요약
 - **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `../lomeone-prd/`(PRD v1.4), 시안 `../lomeone-design/`(v0.4).
 - **스택(확정)**: Next.js 16 App Router · Vercel · Tailwind 4 · SWR 폴링 · OpenAPI 계약 + MSW 목. 백엔드는 별도(이 레포는 프론트 전용).
-- **지금 단계**: W-0~W-6 머지. W-7(SlotGrid + INP)은 `feat/slot-grid`. 제품 화면은 아직 없음(`/tokens`, `/proto/slot-grid`는 확인용).
+- **지금 단계**: W-0~W-4·W-6·W-7 머지. design #3 토큰은 `feat/design-tokens-switch-toast` 검수·PR 단계. 제품 화면은 아직 없음(`/tokens`, `/proto/slot-grid`는 확인용).
 - **작업 방식**: 단위(W-n) 하나 = PR 하나. `code-reviewer` 검수 통과 후 PR을 올리고 멈춘다. 순서·완료 기준은 **`ROADMAP.md`**가 단일 출처. 쌓는 PR은 만들지 않는다.
 - **방향(2026-12-25 사용자 결정)**: Phase 1부터 순차 진행.
 
@@ -30,7 +30,7 @@
 | 단위 | 상태 |
 | --- | --- |
 | W-0~W-6 (설계·골격·core·API 타입·토큰) | 머지 (PR #12~#24) |
-| W-7 SlotGrid + INP | `feat/slot-grid` — 검수·PR 단계 |
+| W-7 SlotGrid + INP | 머지 (PR #25) |
 | W-5 MSW 목 | 다음. W-4 머지됨. 백엔드 계약 v0.2(슬롯 포맷 결정 대기)가 나오면 목을 고쳐야 할 수 있음 |
 
 ### W-7 결과 (상세는 DEV-18)
@@ -38,8 +38,8 @@
 - 남긴 것(W-11 이후): 다른 사람 보기, 코치마크, 6일 이상의 "›"·"1–5 / 8일" 안내, D-8 B안(칠하기 모드 토글), highlight 모드(W-12), 하단 제출 바, 햅틱.
 - W-11 전에 검토: 날짜 헤더 버튼이 모두 Tab 순서에 있어 31일이면 격자까지 Tab 31번.
 
-### 디자인 확인 (W-6 5건, 디자이너 제안 — 디자인 스펙 PR 반영 전)
-한글 폰트 서브셋 현행 유지 · Tailwind `sm:` 브레이크포인트 제거 · `shadow-card/sheet` 이름 승인 · `--spacing` 유지(간격은 s-1,2,3,4,6,8,12,16만 사용) · 순수 `white/black` 토큰 최소화. 스펙에 반영되면 `globals.css`를 맞춘다(W-7은 `sm:`·`p-5/p-7`·`white/black`을 쓰지 않음).
+### 디자인 확인 (W-6 5건, design #3 머지)
+`globals.css`에 반영: `--switch-knob`·`--toast-act-bg`·`--toast-act-fg` 추가, `sm:` 브레이크포인트 제거, `p/m/gap` 스케일 주석 (DESIGN-SPEC §2-1·2-7). 폰트 서브셋은 375KB 유지(§2-9, LCP·CLS 실측은 남음). 시안 토스트 글자 14px는 타이포 토큰에 없다 — W-9 Toast 전에 디자이너에게 확인.
 
 ### 결정
 `DECISIONS.md` DEV-1~18.
@@ -63,7 +63,7 @@
 - 번들 예산 CI 검사, `packages/mocks`
 
 ## 4. 다음 할 일 (순서대로)
-1. W-7 PR 검수·머지(사용자).
+1. design #3 토큰 PR 검수·머지(사용자).
 2. W-5 MSW 목.
 3. 이후 `ROADMAP.md`의 W-8부터.
 
@@ -84,6 +84,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.1, DEV-14), 타입은 `src/schema.d
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-26 | design #3 반영(`feat/design-tokens-switch-toast`): 스위치·토스트 액션 토큰 3종, `sm:` 제거, `/tokens` 견본. typecheck·lint·test·build 통과 |
 | 2026-12-25 | W-7 검수 반영: 가로로 넘긴 상태의 안 보이는 날짜 칠하기 차단, 자동 스크롤 방향 조건, 열 폭 소수 처리, 수정키·키 반복·캡처 상실 처리, 라이브 리전 문구를 DESIGN-SPEC §4에 맞춤. 회귀 테스트 추가(web 22건), 헤드리스 Chromium 터치로 재현 시나리오 확인 |
 | 2026-12-25 | W-7(`feat/slot-grid`): `meet/SlotGrid`(input·heatmap)·`core/selection`·`/proto/slot-grid`, web에 Vitest·Testing Library, `measure:inp`(Playwright). 랩 INP는 목표 안(DEV-18). 낡은 PROGRESS·ROADMAP 정리 |
 | 2026-12-12 | W-6: 디자인 토큰·Pretendard 이식, 샘플 `/tokens` (PR #24 머지) |
