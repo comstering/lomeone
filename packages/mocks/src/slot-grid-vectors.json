@@ -1,0 +1,52 @@
+{
+  "description": "전송 칸 인덱스 <-> 저장 절대 키 (day, slotOfDay). cell = dateIndex * slotsPerDay + slotIndex",
+  "grids": [
+    {
+      "name": "datetime 09:00~22:00",
+      "days": ["2026-12-25", "2026-12-26", "2027-01-02"],
+      "timeStart": "09:00",
+      "timeEnd": "22:00",
+      "slotsPerDay": 26,
+      "cells": [
+        { "cell": 0, "day": "2026-12-25", "slotOfDay": 18 },
+        { "cell": 25, "day": "2026-12-25", "slotOfDay": 43 },
+        { "cell": 26, "day": "2026-12-26", "slotOfDay": 18 },
+        { "cell": 77, "day": "2027-01-02", "slotOfDay": 43 }
+      ]
+    },
+    {
+      "name": "datetime 00:00~24:00",
+      "days": ["2026-12-31"],
+      "timeStart": "00:00",
+      "timeEnd": "24:00",
+      "slotsPerDay": 48,
+      "cells": [
+        { "cell": 0, "day": "2026-12-31", "slotOfDay": 0 },
+        { "cell": 47, "day": "2026-12-31", "slotOfDay": 47 }
+      ]
+    },
+    {
+      "name": "weekday 19:00~21:00, 월→일 순",
+      "days": ["mon", "wed"],
+      "timeStart": "19:00",
+      "timeEnd": "21:00",
+      "slotsPerDay": 4,
+      "cells": [
+        { "cell": 0, "day": "mon", "slotOfDay": 38 },
+        { "cell": 4, "day": "wed", "slotOfDay": 38 },
+        { "cell": 7, "day": "wed", "slotOfDay": 41 }
+      ]
+    },
+    {
+      "name": "date_only",
+      "days": ["2026-12-25", "2026-12-28"],
+      "timeStart": null,
+      "timeEnd": null,
+      "slotsPerDay": 1,
+      "cells": [
+        { "cell": 0, "day": "2026-12-25", "slotOfDay": 0 },
+        { "cell": 1, "day": "2026-12-28", "slotOfDay": 0 }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { MockGate } from "@/components/dev/MockGate";
 import "./globals.css";
 
 // Pretendard Variable 한글 서브셋(KS X 1001 2,350자 + 라틴·기호), wght 400–800, tnum 유지.
@@ -29,7 +30,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={pretendard.variable}>
-      <body>{children}</body>
+      <body>
+        <MockGate>{children}</MockGate>
+      </body>
     </html>
   );
 }

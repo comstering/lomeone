@@ -23,8 +23,8 @@
 - pnpm 워크스페이스 + Turborepo 모노레포 (스코프 `@lomeone/*`)
   - `apps/web`: Next.js 16.4 (App Router, Turbopack, Cache Components) + React 19 + Tailwind CSS 4
   - `packages/core`: 순수 도메인 로직(슬롯·추천·히트맵 등). **순수 함수만** — 런타임 의존성 0개, tsconfig에 DOM·Node 타입 없음, ESLint로 `new Date()`·`Date.now`·`Math.random` 금지. 현재 시각·난수는 인자로 받는다
-  - `packages/api`: `openapi.yaml` — 백엔드와의 계약(단일 출처). 타입·클라이언트 생성은 아직 안 붙였다
-  - (예정) `packages/mocks`: MSW 핸들러·픽스처
+  - `packages/api`: `openapi.yaml` — 백엔드와의 계약(단일 출처). 타입은 `src/schema.d.ts`에 생성해 커밋한다. 클라이언트는 W-8
+  - `packages/mocks`: MSW 핸들러·인메모리 스토어·픽스처. `NEXT_PUBLIC_API_MOCKING=1 pnpm dev`로 켠다
 - 워크스페이스 패키지는 TS 원본을 `exports`로 내보내고 web의 `transpilePackages`로 트랜스파일한다 (별도 빌드 단계 없음)
 - TypeScript 공통 설정은 `tsconfig.base.json` (`strict`, `noUncheckedIndexedAccess`)
 - Tailwind 4는 CSS 우선 설정이라 `tailwind.config.js`가 없다. 토큰은 `apps/web/src/app/globals.css`의 `@theme`에 정의

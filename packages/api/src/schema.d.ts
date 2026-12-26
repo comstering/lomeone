@@ -38,11 +38,30 @@ export interface paths {
         get: operations["getMeet"];
         put?: never;
         post?: never;
-        /** 모임 즉시 삭제 (총무) */
+        /**
+         * 모임 즉시 삭제 (총무)
+         * @description 재시도에서 `410 deleted`를 받으면 클라이언트는 삭제 성공으로 취급한다.
+         */
         delete: operations["deleteMeet"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * 모임 수정 (총무, PRD R-01-9)
+         * @description 보낸 필드만 바꾼다. 배열(`dates`, `weekdays`)은 전체 교체. 날짜·요일·시간 범위·모드가 바뀌면 `layoutRev`가 오른다.
+         *     서버가 저장 시점의 응답으로 다시 검사한다(규칙 기반 거절). 어기면 `422 edit_not_allowed` + `reason` + 최신 `meet`.
+         *
+         *     | 상태 | 허용 |
+         *     | --- | --- |
+         *     | 응답 0명 | 전 항목 |
+         *     | 응답 1명 이상 | 이름 항상 · 날짜/요일은 추가, 또는 응답 없는 것만 삭제(날짜 31개 한도) · 시간은 넓히기만 · 마감 변경/해제 · 모드 잠김 |
+         *     | 확정 | 이름·마감만 |
+         *
+         *     값이 지금과 같은 필드는 변경으로 보지 않는다. 지난 날짜(모임 시간대 기준)는 새로 추가할 때만 거절한다.
+         *     마감 범위는 `deadline`이 지금과 다를 때 검사한다. 날짜를 바꿔 그대로 둔 마감이 마지막 후보 날짜를 넘게 되어도
+         *     `deadline_out_of_range` (새 마감이나 `null`을 함께 보낸다). 둘 다 아니면 지난 마감이 있어도 검사하지 않는다.
+         *     마감을 미래로 바꾸거나 `null`로 해제하면 `closed`에서 `open`으로 돌아간다.
+         */
+        patch: operations["updateMeet"];
         trace?: never;
     };
     "/meets/{meetId}/confirmation": {
@@ -57,11 +76,20 @@ export interface paths {
         get?: never;
         /**
          * 확정 / 확정 시간 바꾸기 (멱등, 총무)
-         * @description 같은 슬롯으로 다시 PUT해도 성공(멱등). "지금 확정된 시간" 거절은 프론트가 한다.
+         * @description 같은 값(`cells`·`startTime`·`endTime`)으로 다시 PUT하면 아무것도 바꾸지 않고 200 (`previous`·`confirmedAt` 유지).
+         *     다른 값이면 지금 확정이 `previous`가 된다. "지금 확정된 시간" 거절은 프론트가 한다. 응답 0명이어도 된다(잠정 D-39).
+         *
+         *     | 모드 | cells | startTime/endTime |
+         *     | --- | --- | --- |
+         *     | `datetime`·`weekday` | 하루 안의 연속 셀 1구간 | 보내면 422 |
+         *     | `date_only` | 날짜 인덱스 1개 | 선택. `endTime`은 `startTime`이 있어야 하고 더 늦어야 한다 |
          */
         put: operations["confirmMeet"];
         post?: never;
-        /** 확정 취소 (응답 받는 중으로 복귀, 총무) */
+        /**
+         * 확정 취소 (응답 받는 중으로 복귀, 총무)
+         * @description 확정 상태가 아니어도 200 + 현재 모임(멱등). `previous`는 남기지 않는다.
+         */
         delete: operations["cancelConfirmation"];
         options?: never;
         head?: never;
@@ -80,6 +108,7 @@ export interface paths {
         /**
          * 응답 전체 목록 (공개 — 이름 공개 PRD R-04-7)
          * @description ETag/If-None-Match 필수 지원 (폴링 5~10초, 304로 비용 절감).
+         *     `createdAt` 오름차순(같으면 `id`).
          */
         get: operations["listResponses"];
         put?: never;
@@ -104,12 +133,26 @@ export interface paths {
         get?: never;
         /**
          * 응답 제출·수정 (멱등, 슬롯 전체 교체)
-         * @description 재시도 안전. 최초 PUT은 이름을 점유한다. 같은 모임에 같은 이름의 다른 responderId가 있으면 409 `name_taken`.
+         * @description 재시도 안전. **200과 201은 모두 성공**이다(응답을 못 받고 재시도하면 200이 온다).
+         *     최초 PUT은 이름을 점유한다. 같은 모임에 같은 이름의 다른 responderId가 있으면 409 `name_taken`.
+         *     같은 responderId가 이름을 바꿀 수 있다(잠정 D-38). 응답은 모임당 100명까지, 넘으면 409 `meet_full`(R-03-10).
          *     확정된 모임이면 423 `meet_confirmed`. 마감 후(P1)는 423 `meet_closed`.
+         *
+         *     검사 순서: 404/410 → 403 → 423(`meet_confirmed`·`meet_closed`) → 409 `layout_changed` → 422 → 409 `name_taken` → 409 `meet_full`.
+         *     본문을 읽지 못한 400은 404보다 먼저 날 수 있고, 429는 어느 단계에서든 난다.
+         *
+         *     - 이름 비교 키: 원문에서 ZWJ 제거 → NFC → 앞뒤 공백 제거 → 연속 공백 1칸 → 소문자. 길이 1~20은 코드 포인트 수.
+         *       제어·제로폭·양방향 제어 문자는 422. 단 ZWJ(U+200D)는 조합 이모지용으로 허용한다.
+         *       그래서 "철수"와 ZWJ를 끼운 "철수"는 같은 이름이고, 비교 키가 빈 이름(ZWJ·공백만)은 422.
+         *     - 슬롯: `0 <= cell < 날짜(요일) 수 × slotsPerDay`, 오름차순·중복 없음, `yes`와 `maybe`는 겹치지 않는다.
+         *       `maybe`는 `date_only`에서만. 빈 `yes`는 허용.
          */
         put: operations["putResponse"];
         post?: never;
-        /** 응답 삭제 (총무 키 또는 본인 토큰) */
+        /**
+         * 응답 삭제 (총무 키 또는 본인 토큰)
+         * @description 총무 키 삭제는 확정 상태에서도 된다. 본인 토큰 삭제는 확정·마감 상태에서 423.
+         */
         delete: operations["deleteResponse"];
         options?: never;
         head?: never;
@@ -127,7 +170,8 @@ export interface paths {
         };
         /**
          * OG·메타용 공개 요약 (Next 서버가 호출, DEV-10)
-         * @description 제목·응답 수·상태·확정 슬롯만. 응답자 이름·슬롯은 포함하지 않는다. 존재하지 않는 ID와 만료는 구분해 준다.
+         * @description 제목·응답 수·상태·확정 슬롯과, 확정 슬롯을 해석하는 데 필요한 모드·날짜(요일)·시간·시간대.
+         *     응답자 이름·슬롯은 포함하지 않는다. 존재하지 않는 ID와 만료는 구분해 준다.
          */
         get: operations["getMeetSummary"];
         put?: never;
@@ -149,7 +193,14 @@ export interface components {
             title: string;
             status: number;
             /** @enum {string} */
-            code: "validation_failed" | "forbidden" | "not_found" | "expired" | "deleted" | "name_taken" | "meet_confirmed" | "meet_closed" | "rate_limited";
+            code: "validation_failed" | "forbidden" | "not_found" | "expired" | "deleted" | "name_taken" | "meet_full" | "layout_changed" | "edit_not_allowed" | "meet_confirmed" | "meet_closed" | "rate_limited";
+            /**
+             * @description code=edit_not_allowed일 때 사유
+             * @enum {string}
+             */
+            reason?: "date_has_responses" | "time_range_shrink" | "mode_locked" | "confirmed_locked" | "date_limit_exceeded" | "deadline_out_of_range";
+            /** @description code=layout_changed·edit_not_allowed일 때 최신 모임 */
+            meet?: components["schemas"]["Meet"];
             detail?: string;
             errors?: {
                 field?: string;
@@ -164,12 +215,15 @@ export interface components {
         /** @enum {string} */
         Weekday: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
         CreateMeetRequest: {
-            /** @default 우리 모임 */
+            /**
+             * @description 비우면 기본값. 길이는 코드 포인트 수.
+             * @default 우리 모임
+             */
             title: string;
             mode: components["schemas"]["Mode"];
-            /** @description mode=datetime|date_only. 1~31개, 오름차순. */
+            /** @description mode=datetime|date_only. 1~31개, 오름차순·중복 없음, 모임 시간대 기준 오늘 이후. */
             dates?: string[];
-            /** @description mode=weekday. */
+            /** @description mode=weekday. 요청 순서는 상관없고, 응답과 인덱스는 항상 월→일 순이다. */
             weekdays?: components["schemas"]["Weekday"][];
             /** @default 09:00 */
             timeStart: string;
@@ -190,6 +244,23 @@ export interface components {
              * @enum {string}
              */
             source?: "direct" | "respondent" | "search";
+        };
+        /**
+         * @description 보낸 필드만 바꾼다. 값 규칙은 CreateMeetRequest와 같다. 다만 날짜 31개 초과는
+         *     `edit_not_allowed` + `date_limit_exceeded`라서 스키마에 maxItems를 두지 않는다.
+         */
+        UpdateMeetRequest: {
+            title?: string;
+            mode?: components["schemas"]["Mode"];
+            dates?: string[];
+            weekdays?: components["schemas"]["Weekday"][];
+            timeStart?: string;
+            timeEnd?: string;
+            /**
+             * Format: date-time
+             * @description null이면 해제
+             */
+            deadline?: string | null;
         };
         CreateMeetResponse: {
             meet: components["schemas"]["Meet"];
@@ -223,9 +294,27 @@ export interface components {
             updatedAt?: string;
             /** Format: date-time */
             expiresAt: string;
+            layoutRev: number;
+            /**
+             * Format: date-time
+             * @description 마지막 레이아웃 변경 시각(처음엔 createdAt). 응답의 updatedAt보다 늦으면 "새 날짜가 추가됐어요" 판정에 쓴다.
+             */
+            layoutChangedAt: string;
+            /** @description 응답이 있어 뺄 수 없는 날짜 (칠한 칸·돼요·애매가 1개 이상). 요일 모드에선 빈 배열. */
+            lockedDates: string[];
+            /** @description 요일 모드의 같은 값. 다른 모드에선 빈 배열. */
+            lockedWeekdays: components["schemas"]["Weekday"][];
+        };
+        ConfirmRequest: {
+            layoutRev: number;
+            /** @description 확정 슬롯의 격자 인덱스 */
+            cells: number[];
+            /** @description date_only에서만. HH:mm */
+            startTime?: string | null;
+            endTime?: string | null;
         };
         Confirmation: {
-            /** @description 확정 슬롯의 격자 인덱스(연속 구간 가능). date_only는 날짜 인덱스 1개. */
+            /** @description 확정 슬롯의 격자 인덱스(하루 안의 연속 1구간). date_only는 날짜 인덱스 1개. */
             cells: number[];
             /** @description date_only 확정 시 선택 입력(HH:mm). null이면 하루 종일. */
             startTime?: string | null;
@@ -244,6 +333,8 @@ export interface components {
             maybe?: number[];
         };
         PutResponseRequest: {
+            /** @description 인덱스를 계산할 때 쓴 Meet.layoutRev */
+            layoutRev: number;
             name: string;
             availability: components["schemas"]["Availability"];
         };
@@ -258,6 +349,7 @@ export interface components {
             updatedAt: string;
         };
         ResponseList: {
+            layoutRev: number;
             responses: components["schemas"]["Response"][];
             /** Format: date-time */
             updatedAt: string;
@@ -275,11 +367,20 @@ export interface components {
             timeStart?: string;
             timeEnd?: string;
             timezone?: string;
-            /** @description OG URL ?v= 용 (응답 수 + 확정 리비전) */
+            /** @description OG URL ?v= 용. 제목·상태·응답 수·확정 내용이 바뀌면 달라지는 불투명 문자열 */
             version?: string;
         };
     };
     responses: {
+        /** @description 본문을 읽을 수 없음 — JSON이 아니거나 객체가 아니거나 필드 타입이 다름 (code=validation_failed). 필수 값 누락·값 규칙 위반은 422 */
+        BadRequest: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description 입력 오류 (code=validation_failed) */
         Validation: {
             headers: {
@@ -316,8 +417,11 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description 같은 이름이 이미 있음 (code=name_taken). 프론트는 롤백 + 안내 */
-        NameTaken: {
+        /**
+         * @description code=name_taken(같은 이름, 롤백 + 안내) · meet_full(100명) ·
+         *     layout_changed(`meet`에 최신 값. 인덱스를 다시 계산해 재시도)
+         */
+        Conflict: {
             headers: {
                 [name: string]: unknown;
             };
@@ -378,6 +482,7 @@ export interface operations {
                     "application/json": components["schemas"]["CreateMeetResponse"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             422: components["responses"]["Validation"];
             429: components["responses"]["RateLimited"];
         };
@@ -415,6 +520,7 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            429: components["responses"]["RateLimited"];
         };
     };
     deleteMeet: {
@@ -436,7 +542,49 @@ export interface operations {
                 content?: never;
             };
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    updateMeet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meetId: components["parameters"]["MeetId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeetRequest"];
+            };
+        };
+        responses: {
+            /** @description 수정됨 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Meet"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            410: components["responses"]["Gone"];
+            /** @description 입력 오류(code=validation_failed) 또는 수정 규칙 위반(code=edit_not_allowed) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            429: components["responses"]["RateLimited"];
         };
     };
     confirmMeet: {
@@ -450,7 +598,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Confirmation"];
+                "application/json": components["schemas"]["ConfirmRequest"];
             };
         };
         responses: {
@@ -463,9 +611,13 @@ export interface operations {
                     "application/json": components["schemas"]["Meet"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             410: components["responses"]["Gone"];
             422: components["responses"]["Validation"];
+            429: components["responses"]["RateLimited"];
         };
     };
     cancelConfirmation: {
@@ -489,7 +641,9 @@ export interface operations {
                 };
             };
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            429: components["responses"]["RateLimited"];
         };
     };
     listResponses: {
@@ -522,7 +676,9 @@ export interface operations {
                 };
                 content?: never;
             };
+            404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            429: components["responses"]["RateLimited"];
         };
     };
     putResponse: {
@@ -560,8 +716,10 @@ export interface operations {
                     "application/json": components["schemas"]["Response"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             403: components["responses"]["Forbidden"];
-            409: components["responses"]["NameTaken"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             410: components["responses"]["Gone"];
             422: components["responses"]["Validation"];
             423: components["responses"]["Locked"];
@@ -589,7 +747,10 @@ export interface operations {
                 content?: never;
             };
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            423: components["responses"]["Locked"];
+            429: components["responses"]["RateLimited"];
         };
     };
     getMeetSummary: {
@@ -614,6 +775,7 @@ export interface operations {
             };
             404: components["responses"]["NotFound"];
             410: components["responses"]["Gone"];
+            429: components["responses"]["RateLimited"];
         };
     };
 }

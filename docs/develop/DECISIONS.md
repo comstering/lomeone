@@ -28,6 +28,10 @@
 | DEV-16 ✅ | **`.ics`·구글 캘린더 = 고정 UTC 오프셋 방식.** 입력 시각을 오프셋(Asia/Seoul=+540분)으로 UTC 변환해 내보내고 VTIMEZONE은 쓰지 않는다. 요일 반복 BYDAY는 UTC 요일로 보정. 서머타임 지역은 미지원(F-15 다국어 단계에서 재검토). 현재 시각(DTSTAMP)·오프셋은 호출 측이 넘긴다 | 사용자 선택(1번), 타깃이 한국 |
 | DEV-17 ✅ | **OpenAPI 생성 타입(`packages/api/src/schema.d.ts`)은 커밋한다.** 생성기는 `openapi-typescript`, 스펙 린트는 `@redocly/cli`. CI가 생성 후 `git diff --exit-code`로 최신 여부를 검사한다. 클라이언트 라이브러리(openapi-fetch 등)는 W-8에서 결정 | 소비하는 쪽이 생성 단계 없이 import, 스펙·타입 불일치를 CI가 차단 |
 | DEV-18 ✅ | **SlotGrid 구조** (W-7): 칸은 DOM 요소, 행 단위 `memo`. 드래그·Shift 범위 중에는 React 상태를 바꾸지 않고 **사각형 오버레이 1개**와 말풍선 DOM만 고치며, 선택은 손을 뗄 때 한 번 반영. 캔버스는 쓰지 않는다. 시안(`grid.js`)과 다른 점: ① 미리보기가 칸별 점선이 아니라 사각형 하나 ② `pointercancel`은 반영하지 않고 취소 ③ 시간축을 왼쪽에 고정(가로로 넘겨도 시간·스크롤 손잡이 유지) ④ 8px 넘게 움직여야 가장자리 자동 스크롤(탭이 번지지 않게) ⑤ 여러 날을 끌면 말풍선에 "수–금" ⑥ 자동 스크롤은 가장자리 쪽으로 세로 8px 넘게 끌었을 때만, 위쪽 가장자리는 고정 헤더 아래 48px ⑦ 가로로 넘긴 그리드는 절반 이상 보이는 날짜까지만 고른다(시작 날짜는 예외) | 최악 1,488칸에서도 랩 INP가 목표(≤100ms) 안(PROGRESS §3). 실기기 값은 아직 없음 |
+| DEV-19 ✅ | **슬롯 전송 = 인덱스 + `layoutRev`** (백엔드 설계 U-4, 사용자 확정 2026-12-26). DEV-14의 인덱스 포맷을 유지하고, 인덱스를 담는 요청에 `layoutRev` 필수, 불일치는 `409 layout_changed`. 서버 저장 방식은 계약 밖 | 모임 수정(R-01-9) 뒤 옛 인덱스가 엉뚱한 칸에 저장되는 것을 막는 최소 변경 |
+| DEV-20 ✅ | **meet 백엔드는 기존 `lomeone-server`에 `meet` 패키지로 추가** (U-1, 사용자 확정 2026-12-26) | 운영 자산 재사용. 상세는 `lomeone-server/documentation/meet-backend-design.md` |
+| DEV-21 🟡 | **계약 v0.2** = 위 설계안 §1.12 반영(`PATCH`, `lockedDates`/`lockedWeekdays`, `layoutChangedAt`, `meet_full`·`layout_changed`·`edit_not_allowed`+`reason`, 404/400, 응답 삭제 423). 사용자 미결은 PRD 기본안을 **잠정** 적용: 요일+종일 불가(D-37), 개명 허용(D-38), 0명 확정 허용(D-39). 폴링은 `If-None-Match`를 직접 달지 않고 브라우저 캐시에 맡긴다(확인은 실제 서버나 로컬 HTTP 서버가 있어야 한다) | 계약은 `packages/api/openapi.yaml`이 단일 출처. 잠정 항목이 뒤집히면 계약·목을 함께 고친다 |
+| DEV-22 ✅ | **목 = `packages/mocks`** (MSW 3, 인메모리 `MockStore`). 칸을 절대 키로 저장해 모임 수정 뒤에도 응답이 유지된다. `NEXT_PUBLIC_API_MOCKING=1`일 때만 `MockGate`가 워커를 켜고, 끈 빌드에는 목 코드가 들어가지 않는다. 고정 모임은 `fixtures.ts`(`demoOpen01` 등). 새로고침하면 처음 상태 | ROADMAP W-5, DEV-7 |
 
 ## 제안 (확인 대기) — `OPEN-QUESTIONS.md` 참고
 - ~~Q-8~~ → DEV-8 확정. (비교표는 근거로 보존)

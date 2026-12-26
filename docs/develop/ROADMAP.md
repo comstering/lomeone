@@ -16,19 +16,19 @@
 | W-3 | core: `.ics`·구글 캘린더 (DEV-16, Vitest 59). #19가 base 브랜치로 머지돼 #21로 `main`에 재반영 | #19 #21 | ✅ |
 | W-4 | `packages/api`: OpenAPI → TS 타입 생성 + 스펙 린트 (DEV-17) | #22 | ✅ |
 | W-6 | 디자인 토큰·Pretendard 이식, `/tokens` | #24 | ✅ |
+| W-7 | SlotGrid 프로토타입 + INP 실측 (DEV-18) | #25 | ✅ |
+| W-5 | 계약 v0.2 + `packages/mocks` MSW 목 (DEV-19~22) | #28 | 🔎 |
 
-## 바로 할 것 (서로 의존이 있으면 표기. 2026-12-25: W-7을 W-5보다 먼저 진행)
+## 바로 할 것
 
 | 단위 | 내용 | 완료 기준 | 의존 |
 | --- | --- | --- | --- |
-| **W-5** | `packages/mocks`: MSW 핸들러 + 픽스처. 인메모리로 **상태가 있는** 목(생성→응답→확정→삭제, 409·410·423, ETag/304) | Vitest로 핸들러 시나리오 테스트, 개발 서버에서 `NEXT_PUBLIC_API_MOCKING=1`로 동작 | W-4 |
-| **W-7** 🔎 | SlotGrid 프로토타입(C-08 input·heatmap) + **INP 실측** | Pointer Events 드래그 칠하기·지우기, 키보드(방향키·Shift 범위), 360px에서 INP ≤100ms 실측값을 PR에 기록. 못 맞추면 구조 변경안 제시 | W-6 |
+| **W-8** | 데이터 계층: API 클라이언트, SWR 폴링 훅, 낙관적 쓰기(DEV-9)·재시도·아웃박스, storage(try/catch+메모리 폴백). `409 layout_changed` 재계산, 삭제 재시도의 `410 deleted`는 성공 | 목(W-5)에 대해 훅 테스트 | W-4·5 |
 
-## 그 다음 (W-7까지 끝난 뒤 순서 조정)
+## 그 다음 (W-8 뒤)
 
 | 단위 | 내용 | 의존 |
 | --- | --- | --- |
-| W-8 | 데이터 계층: API 클라이언트, SWR 폴링 훅, 낙관적 쓰기(DEV-9)·재시도·아웃박스, storage(try/catch+메모리 폴백) | W-4·5 |
 | W-9 | 공통 UI: Button·Field·Chip·Badge·Banner·Toast, Sheet/Dialog(Radix) | W-6 |
 | W-10 | 모임 만들기 `/meet/new` + 공유 시트(SCR-03·04), 총무 키 저장 | W-8·9 |
 | W-11 | 응답 흐름 `/m/[id]` (SCR-05·06: 이름 → 칠하기 → 제출, 날짜만·요일 모드) | W-7·8·9 |
