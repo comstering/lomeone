@@ -138,6 +138,10 @@ describe("권한·입력", () => {
     const { id } = await createMeet();
     expect((await respond(id, { name: "\u{1F468}\u200D\u{1F469}" })).status).toBe(201);
     expect((await respond(id, { id: ID_B, token: TOKEN_B, name: "a\u200Bb" })).status).toBe(422);
+    expect((await respond(id, { id: ID_B, token: TOKEN_B, name: "\u200D" })).status).toBe(422);
+    expect((await respond(id, { id: ID_B, token: TOKEN_B, name: "철수" })).status).toBe(201);
+    const lookalike = await respond(id, { id: "33333333-3333-4333-8333-333333333333", name: "철\u200D수" });
+    expect([lookalike.status, lookalike.data.code]).toEqual([409, "name_taken"]);
     expect((await call("PUT", `/meets/${id}/responses/${ID_A}`, { token: TOKEN_A, body: { name: "x", layoutRev: 1, availability: null } })).status).toBe(400);
   });
 

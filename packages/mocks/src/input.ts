@@ -115,6 +115,8 @@ export function name(body: Body): { name: string; key: string } {
   if (FORBIDDEN_IN_NAME.test(raw)) throw invalid("name", "쓸 수 없는 문자가 있어요");
   const value = raw.normalize("NFC").trim().replace(/\s+/g, " ");
   const length = [...value].length;
-  if (length < 1 || length > 20) throw invalid("name", "1~20자로 써 주세요");
-  return { name: value, key: value.toLowerCase() };
+  // ZWJ만 다른 이름은 눈에 같아 보여서 비교 키에서는 뺀다
+  const key = value.replaceAll("\u200d", "").toLowerCase();
+  if (key.length < 1 || length > 20) throw invalid("name", "1~20자로 써 주세요");
+  return { name: value, key };
 }

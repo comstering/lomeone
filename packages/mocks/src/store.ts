@@ -206,7 +206,8 @@ export class MockStore {
     }
     // 날짜를 빼서 그대로 둔 마감이 마지막 날짜를 넘는 경우
     const lastDate = patch.dates.at(-1);
-    if (!deadlineChanged && layoutChanged && patch.deadline && lastDate) {
+    const datesChanged = patch.dates.join() !== record.dates.join();
+    if (!deadlineChanged && datesChanged && patch.deadline && lastDate) {
       if (dateIn(record.timezone, new Date(patch.deadline)) > lastDate) throw deny("deadline_out_of_range");
     }
 
