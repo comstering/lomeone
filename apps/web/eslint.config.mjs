@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // msw가 배포하는 생성 파일
+    "public/mockServiceWorker.js",
   ]),
 ]);
 

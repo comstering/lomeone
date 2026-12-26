@@ -28,8 +28,10 @@ const csp = [
 
 const nextConfig: NextConfig = {
   // 워크스페이스 패키지는 TS 원본으로 배포되므로 Next가 직접 트랜스파일한다
-  transpilePackages: ["@lomeone/core"],
+  transpilePackages: ["@lomeone/core", "@lomeone/mocks"],
   cacheComponents: true,
+  // 값을 정하지 않아도 빌드에 박혀야 꺼진 빌드에서 목 코드가 빠진다
+  env: { NEXT_PUBLIC_API_MOCKING: process.env.NEXT_PUBLIC_API_MOCKING ?? "" },
   async headers() {
     return [
       {
