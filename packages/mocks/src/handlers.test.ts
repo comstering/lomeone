@@ -142,6 +142,9 @@ describe("권한·입력", () => {
     expect((await respond(id, { id: ID_B, token: TOKEN_B, name: "철수" })).status).toBe(201);
     const lookalike = await respond(id, { id: "33333333-3333-4333-8333-333333333333", name: "철\u200D수" });
     expect([lookalike.status, lookalike.data.code]).toEqual([409, "name_taken"]);
+    const other = { id: "33333333-3333-4333-8333-333333333333" };
+    expect((await respond(id, { ...other, name: "\u200D 철수" })).status).toBe(409);
+    expect((await respond(id, { ...other, name: "\u200D \u200D" })).status).toBe(422);
     expect((await call("PUT", `/meets/${id}/responses/${ID_A}`, { token: TOKEN_A, body: { name: "x", layoutRev: 1, availability: null } })).status).toBe(400);
   });
 

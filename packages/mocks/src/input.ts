@@ -113,10 +113,12 @@ export function name(body: Body): { name: string; key: string } {
   const raw = optionalString(body, "name");
   if (raw === undefined) throw invalid("name", "필수예요");
   if (FORBIDDEN_IN_NAME.test(raw)) throw invalid("name", "쓸 수 없는 문자가 있어요");
-  const value = raw.normalize("NFC").trim().replace(/\s+/g, " ");
+  const clean = (s: string) => s.normalize("NFC").trim().replace(/\s+/g, " ");
+  const value = clean(raw);
   const length = [...value].length;
   // ZWJ만 다른 이름은 눈에 같아 보여서 비교 키에서는 뺀다
-  const key = value.replaceAll("\u200d", "").toLowerCase();
+  // 공백 정리보다 먼저 빼야 ZWJ 옆 공백이 키에 남지 않는다
+  const key = clean(raw.replaceAll("\u200d", "")).toLowerCase();
   if (key.length < 1 || length > 20) throw invalid("name", "1~20자로 써 주세요");
   return { name: value, key };
 }
