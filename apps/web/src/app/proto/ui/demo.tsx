@@ -101,6 +101,9 @@ function Demo() {
       </Section>
 
       <Sheet open={sheet} onOpenChange={setSheet} title="모임을 삭제할까요?" description="응답도 모두 지워지고 되돌릴 수 없어요.">
+        <Button size="lg" block onClick={() => toast("링크를 복사했어요", { action: { label: "알리기", onClick: () => {} } })}>
+          시트 안에서 액션 토스트
+        </Button>
         <Button variant="danger" size="lg" block onClick={() => setSheet(false)}>
           삭제하기
         </Button>

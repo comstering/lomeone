@@ -104,6 +104,8 @@ describe("Sheet + Toast", () => {
     expect(action.closest("[aria-hidden]")).toBeNull();
     fireEvent.pointerDown(action);
     fireEvent.click(action);
+    // react-dialog는 바깥 클릭 판정을 click 뒤로 미룬다
+    await act(() => new Promise((r) => setTimeout(r, 50)));
     expect(undo).toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();
     undo.mockClear();

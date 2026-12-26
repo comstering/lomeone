@@ -12,7 +12,6 @@
   left: 0;
   right: 0;
   bottom: 0;
-  max-height: 85vh; /* dvh를 모르는 구형 WebView용 */
   max-height: 85dvh;
   overflow: auto;
   overscroll-behavior: contain;
@@ -25,8 +24,17 @@
 }
 
 .ui-sheet-tall {
-  max-height: 92vh;
   max-height: 92dvh;
+}
+
+/* dvh를 모르는 구형 WebView. 같은 규칙에 두 줄로 쓰면 빌드가 앞줄을 지운다 */
+@supports not (height: 1dvh) {
+  .ui-sheet {
+    max-height: 85vh;
+  }
+  .ui-sheet-tall {
+    max-height: 92vh;
+  }
 }
 
 .ui-sheet[data-state="open"] {
