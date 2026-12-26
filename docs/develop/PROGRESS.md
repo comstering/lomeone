@@ -7,7 +7,7 @@
 ## 0. 30초 요약
 - **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `../lomeone-prd/`(PRD v1.4), 시안 `../lomeone-design/`(v0.4).
 - **스택(확정)**: Next.js 16 App Router · Vercel · Tailwind 4 · SWR 폴링 · OpenAPI 계약 + MSW 목. 백엔드는 별도(이 레포는 프론트 전용).
-- **지금 단계**: W-0~W-4·W-6·W-7 머지, design #3 토큰(PR #27)·Next 16.4.1(PR #26) 머지. W-5(계약 v0.2 + `packages/mocks`)는 PR #28 검수 대기. 제품 화면은 아직 없음(`/tokens`, `/proto/slot-grid`는 확인용).
+- **지금 단계**: W-0~W-7 머지(W-5는 PR #28). W-8(데이터 계층)은 `feat/data-layer`, W-9(공통 UI)는 `feat/common-ui` — 둘 다 검수·PR 단계. W-9는 검수 통과·Chrome 캡처를 마쳤다. 둘이 머지되면 첫 화면 W-10.
 - **작업 방식**: 단위(W-n) 하나 = PR 하나. `code-reviewer` 검수 통과 후 PR을 올리고 멈춘다. 순서·완료 기준은 **`ROADMAP.md`**가 단일 출처. 쌓는 PR은 만들지 않는다.
 - **방향(2026-12-25 사용자 결정)**: Phase 1부터 순차 진행.
 
@@ -33,7 +33,8 @@
 | --- | --- |
 | W-0~W-6 (설계·골격·core·API 타입·토큰) | 머지 (PR #12~#24) |
 | W-7 SlotGrid + INP | 머지 (PR #25) |
-| W-5 계약 v0.2 + MSW 목 | PR #28 검수 대기 (DEV-19~22) |
+| W-5 계약 v0.2 + MSW 목 | 머지 (PR #28, DEV-19~22) |
+| W-9 공통 UI | `feat/common-ui` — 검수·PR 단계 (DEV-24) |
 
 ### W-7 결과 (상세는 DEV-18)
 - 랩 INP(헤드리스 Chromium, M1 Pro, 프로덕션 빌드, 360px, CPU 4x 스로틀, 5회): 5일×28칸 p75 32ms·최대 32ms, 31일×48칸(1,488칸) p75 40ms·최대 56ms. CPU 6x의 1,488칸은 p75 48ms·최대 72ms. **실기기·카톡 인앱 값이 아니다.**
@@ -41,10 +42,10 @@
 - W-11 전에 검토: 날짜 헤더 버튼이 모두 Tab 순서에 있어 31일이면 격자까지 Tab 31번.
 
 ### 디자인 확인 (W-6 5건, design #3 머지)
-`globals.css`에 반영: `--switch-knob`·`--toast-act-bg`·`--toast-act-fg` 추가, `sm:` 브레이크포인트 제거, `p/m/gap` 스케일 주석 (DESIGN-SPEC §2-1·2-7). 폰트 서브셋은 375KB 유지(§2-9, LCP·CLS 실측은 남음). 시안 토스트 글자 14px는 타이포 토큰에 없다 — W-9 Toast 전에 디자이너에게 확인.
+`globals.css`에 반영: `--switch-knob`·`--toast-act-bg`·`--toast-act-fg` 추가, `sm:` 브레이크포인트 제거, `p/m/gap` 스케일 주석 (DESIGN-SPEC §2-1·2-7). 폰트 서브셋은 375KB 유지(§2-9, LCP·CLS 실측은 남음). 토스트 글자는 디자이너 확정(2026-12-26): 본문 14px/600/24, 액션 13px/700.
 
 ### 결정
-`DECISIONS.md` DEV-1~22.
+`DECISIONS.md` DEV-1~22·24 (23은 W-8 브랜치).
 
 ### 미결 (`OPEN-QUESTIONS.md`)
 - **Q-7 분석/이벤트 도구**: 사용자가 DevOps 검증 후 직접 선택(보류). 프론트는 `track()` 어댑터로 대비.
@@ -68,8 +69,8 @@
 - **Next.js**: moderate 7건(패치 >=16.4.5) 업그레이드는 사용자 결정 대기
 
 ## 4. 다음 할 일 (순서대로)
-1. W-5 PR #28 검수·머지(사용자). 백엔드 구현과 계약 v0.2가 어긋나는지 확인.
-2. W-8 데이터 계층 (`ROADMAP.md`).
+1. W-8·W-9 PR 검수·머지(사용자).
+2. W-10 모임 만들기 (`ROADMAP.md`). 백엔드 구현과 계약 v0.2가 어긋나는지도 확인.
 
 ## 5. 문서 (`docs/develop/`)
 | 파일 | 용도 |
@@ -88,6 +89,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-26 | W-9(`feat/common-ui`): Button·TextField·Chip·Badge·Banner·Toast·Sheet와 `/proto/ui`. web 테스트 29건 |
 | 2026-12-26 | W-5(`feat/mocks-contract-v02`): 계약 v0.2(DEV-19~21), `packages/mocks`(MSW 3) + `MockGate`. Vitest 14건, 개발 서버 + Chrome에서 200·201·304·410 확인, 끈 빌드에 목 코드 없음 확인 |
 | 2026-12-26 | design #3 반영(`feat/design-tokens-switch-toast`): 스위치·토스트 액션 토큰 3종, `sm:` 제거, `/tokens` 견본. typecheck·lint·test·build 통과 |
 | 2026-12-25 | W-7 검수 반영: 가로로 넘긴 상태의 안 보이는 날짜 칠하기 차단, 자동 스크롤 방향 조건, 열 폭 소수 처리, 수정키·키 반복·캡처 상실 처리, 라이브 리전 문구를 DESIGN-SPEC §4에 맞춤. 회귀 테스트 추가(web 22건), 헤드리스 Chromium 터치로 재현 시나리오 확인 |
