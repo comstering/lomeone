@@ -74,6 +74,8 @@ export function PickStep({
         : undefined,
     [showOthers, dateOnly, layout, slotsPerDay, others],
   );
+  /** 날짜가 화면보다 많을 때 보이는 범위 (R-03-3) */
+  const [range, setRange] = useState<string | null>(null);
   const [coachOpen, setCoachOpen] = useState(() => !dateOnly && !coach.coachSeen());
 
   const total = layout.days.length * slotsPerDay;
@@ -120,7 +122,12 @@ export function PickStep({
       >
         <div className="flex min-w-0 flex-col gap-3">
           <div>
-            <h1 className="text-h2">{dateOnly ? "되는 날을 골라 주세요" : "되는 시간을 칠해 주세요"}</h1>
+            <div className="flex items-baseline justify-between gap-2">
+              <h1 className="text-h2">{dateOnly ? "되는 날을 골라 주세요" : "되는 시간을 칠해 주세요"}</h1>
+              <p className="text-caption text-text-subtle flex-none" aria-live="polite">
+                {range}
+              </p>
+            </div>
             {meet.mode === "weekday" && <p className="text-text-muted mt-1">매주 반복되는 요일·시간을 칠해 주세요</p>}
           </div>
           {notice && <Banner tone="error">{notice}</Banner>}
@@ -140,14 +147,15 @@ export function PickStep({
                   value={value}
                   onChange={setCells}
                   others={heat}
+                  onRange={setRange}
                   toolbar={
-                    <div className="flex gap-2">
-                      <Button className="px-3!" onClick={() => setCells(all ? [] : Array.from({ length: total }, (_, i) => i))}>
+                    <div className="flex gap-2 max-[359px]:gap-1">
+                      <Button className="px-3! max-[359px]:px-[10px]!" onClick={() => setCells(all ? [] : Array.from({ length: total }, (_, i) => i))}>
                         {all ? "전부 지우기" : "전부 가능"}
                       </Button>
                       <Button
                         aria-pressed={showOthers}
-                        className="aria-pressed:bg-accent-subtle aria-pressed:border-accent px-3!"
+                        className="aria-pressed:bg-accent-subtle aria-pressed:border-accent px-3! max-[359px]:px-[10px]!"
                         onClick={() => setShowOthers((on) => !on)}
                       >
                         다른 사람 보기
@@ -158,7 +166,7 @@ export function PickStep({
                 {coachOpen && (
                   <button
                     type="button"
-                    className="bg-bg/70 rounded-md absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-4 p-6"
+                    className="bg-bg/70 rounded-md absolute inset-x-0 top-[56px] bottom-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-4 p-6"
                     onClick={() => {
                       coach.markCoachSeen();
                       setCoachOpen(false);

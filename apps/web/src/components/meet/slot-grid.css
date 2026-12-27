@@ -199,6 +199,9 @@
   gap: 8px;
   margin-bottom: 12px;
 }
+@media (max-width: 359px) {
+  .sg-bar { gap: 4px; }
+}
 
 /* 날짜가 화면보다 많을 때 (R-03-3) */
 .sg-pager {
@@ -210,7 +213,7 @@
   color: var(--text-subtle);
 }
 .sg-pager button {
-  width: 36px;
+  width: 44px;
   height: 44px;
   font-size: 20px;
   cursor: pointer;

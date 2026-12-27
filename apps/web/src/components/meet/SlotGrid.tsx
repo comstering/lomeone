@@ -45,6 +45,8 @@ export type SlotGridProps = CommonProps &
         others?: readonly SlotHeatCell[];
         /** 그리드 위 도구 줄. 넘김 버튼이 같은 줄에 붙는다 (줄을 따로 쓰면 낮은 화면에서 8행이 안 보인다) */
         toolbar?: React.ReactNode;
+        /** 보이는 날짜 범위("1–5 / 8일")를 밖에서 보여 줄 때. 주지 않으면 넘김 버튼 사이에 쓴다 */
+        onRange?: (range: string | null) => void;
       }
     | { mode: "heatmap"; cells: readonly SlotHeatCell[]; total: number }
   );
@@ -425,6 +427,10 @@ export function SlotGrid(props: SlotGridProps) {
     return () => clearTimeout(timer);
   }, [tip]);
 
+  const range = page && `${page.first + 1}–${page.first + page.size} / ${days.length}일`;
+  const onRange = props.mode === "input" ? props.onRange : undefined;
+  useEffect(() => onRange?.(range), [range, onRange]);
+
   const columnWidth = () => cellElement({ day: 0, slot: 0 })?.getBoundingClientRect().width ?? 0;
 
   const measurePage = useCallback(() => {
@@ -482,9 +488,7 @@ export function SlotGrid(props: SlotGridProps) {
               <button type="button" aria-label="이전 날짜" disabled={page.first <= 0} onClick={() => turnPage(-1)}>
                 ‹
               </button>
-              <span aria-live="polite">
-                {page.first + 1}–{page.first + page.size}/{days.length}일
-              </span>
+              {!onRange && <span aria-live="polite">{range}</span>}
               <button type="button" aria-label="다음 날짜" disabled={page.first + page.size >= days.length} onClick={() => turnPage(1)}>
                 ›
               </button>
