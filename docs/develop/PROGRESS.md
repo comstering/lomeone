@@ -7,7 +7,7 @@
 ## 0. 30초 요약
 - **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `../lomeone-prd/`(PRD v1.4), 시안 `../lomeone-design/`(v0.4).
 - **스택(확정)**: Next.js 16 App Router · Vercel · Tailwind 4 · SWR 폴링 · OpenAPI 계약 + MSW 목. 백엔드는 별도(이 레포는 프론트 전용).
-- **지금 단계**: W-0~W-8 머지(W-8은 PR #29). W-9(공통 UI)는 PR #30 검수 대기. 머지되면 첫 화면 W-10. 제품 화면은 아직 없음(`/tokens`, `/proto/*`는 확인용).
+- **지금 단계**: W-0~W-9 머지. 다음은 W-10(모임 만들기). 제품 화면은 아직 없음(`/tokens`, `/proto/*`는 확인용).
 - **작업 방식**: 단위(W-n) 하나 = PR 하나. `code-reviewer` 검수 통과 후 PR을 올리고 멈춘다. 순서·완료 기준은 **`ROADMAP.md`**가 단일 출처. 쌓는 PR은 만들지 않는다.
 - **방향(2026-12-25 사용자 결정)**: Phase 1부터 순차 진행.
 
@@ -23,7 +23,7 @@
 - `apps/web/AGENTS.md`: Next 16은 기존 지식과 다르다 → 코딩 전 `apps/web/node_modules/next/dist/docs/`를 읽는다. 루트 `AGENTS.md`: Turborepo도 설치 버전 문서를 먼저 읽는다.
 - 스킬은 `.claude/skills/`. 필요하면 `skill-finder` 절차로 직접 추가하고 루트 `CLAUDE.md`에 기록한다.
 - 목 켜기: `NEXT_PUBLIC_API_MOCKING=1 pnpm dev`. `apps/web/public/mockServiceWorker.js`는 msw 생성 파일이라 msw를 올리면 `node_modules/msw/lib/`에서 다시 복사한다.
-- Next는 16.4.6 (2026-12-27, 사용자 승인). 16.4.1에 남아 있던 next moderate 권고는 `pnpm audit --prod`에서 사라졌다. 남은 3건: `packages/mocks>msw>vite` 8.3.3 critical(GHSA-p4f5-76q4-ffq7, 패치 >=8.3.7, 개발 서버 취약점), `next`가 끌어오는 `semver` moderate 2건.
+- Next는 16.4.6, vite는 8.3.8 (2026-12-27, 사용자 승인. GHSA-p4f5-76q4-ffq7은 `pnpm-workspace.yaml`의 `overrides`로 올렸다. 상위가 8.3.7 이상을 요구하면 지운다). `pnpm audit --prod`는 `semver` moderate 2건, dev 포함 전체에는 `cross-spawn` critical 1·high 2, `zod` high 1, `minimatch` moderate 2가 더 있다.
 - INP 측정은 `pnpm build` → `pnpm --filter @lomeone/web start` → `pnpm --filter @lomeone/web measure:inp`. 처음이면 `apps/web`에서 `pnpm exec playwright install chromium`.
 
 ## 3. 현재 상태
@@ -35,7 +35,7 @@
 | W-7 SlotGrid + INP | 머지 (PR #25) |
 | W-5 계약 v0.2 + MSW 목 | 머지 (PR #28, DEV-19~22) |
 | W-8 데이터 계층 | 머지 (PR #29, DEV-23) |
-| W-9 공통 UI | PR #30 검수 대기 (DEV-24) |
+| W-9 공통 UI | 머지 (PR #30, DEV-24) |
 
 ### W-7 결과 (상세는 DEV-18)
 - 랩 INP(헤드리스 Chromium, M1 Pro, 프로덕션 빌드, 360px, CPU 4x 스로틀, 5회): 5일×28칸 p75 32ms·최대 32ms, 31일×48칸(1,488칸) p75 40ms·최대 56ms. CPU 6x의 1,488칸은 p75 48ms·최대 72ms. **실기기·카톡 인앱 값이 아니다.**
@@ -68,10 +68,10 @@
 - 폴링의 조건부 요청을 브라우저 캐시에 맡기는 것(DEV-21)은 목으로 확인할 수 없다(서비스 워커가 HTTP 캐시 앞에서 받아 `If-None-Match`가 붙지 않는다). 실제 서버나 로컬 HTTP 서버가 필요
 - **W-5**: 실제 백엔드와의 대조(아직 구현 중). 목은 rate limit(429)·CORS를 흉내 내지 않는다. 마감 상한의 시간대 계산은 날짜 단위 근사. `date_only` 확정의 `previous`에는 시간이 없다(계약 `previous`가 cells만)
 - **W-8**: 화면이 없어 브라우저에서는 돌려 보지 않았다(jsdom + msw node 테스트만). 여러 탭을 열면 `lm.outbox`를 마지막 탭이 덮어쓴다. 실제 백엔드·CORS 연동 전
-- **의존성 권고**: `vite` critical(>=8.3.7)·`semver` moderate 2건 처리는 결정 대기
+- **의존성 권고**: 개발 의존성의 `cross-spawn`·`zod`·`minimatch`, `semver` moderate 2건 처리는 결정 대기
 
 ## 4. 다음 할 일 (순서대로)
-1. W-9 PR #30 검수·머지(사용자).
+1. vite 권고 대응 PR 머지(사용자).
 2. W-10 모임 만들기 (`ROADMAP.md`). 화면은 `DataProvider` 아래에서 `useMeetData`·`useDataLayer`를 쓴다. 백엔드 구현과 계약 v0.2가 어긋나는지도 확인.
 
 ## 5. 문서 (`docs/develop/`)
@@ -91,6 +91,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-27 | vite 8.3.3 → 8.3.8 (`fix/vite-advisory`, overrides) |
 | 2026-12-27 | Next 16.4.1 → 16.4.6 (`fix/next-16-4-6`, #30 머지 후 머지) |
 | 2026-12-26 | W-9(`feat/common-ui`): Button·TextField·Chip·Badge·Banner·Toast·Sheet와 `/proto/ui`. web 테스트 29건 |
 | 2026-12-26 | W-8(`feat/data-layer`): API 래퍼·SWR 폴링 훅·낙관적 쓰기 대기열·아웃박스·storage, `Layout` 변환을 `core`로 이동. 테스트 core 68·mocks 17·web 52 |
