@@ -23,13 +23,13 @@
 
 | 단위 | 내용 | 완료 기준 | 의존 |
 | --- | --- | --- | --- |
-| **W-8** 🔎 | 데이터 계층: API 클라이언트, SWR 폴링 훅, 낙관적 쓰기(DEV-9)·재시도·아웃박스, storage(try/catch+메모리 폴백). `409 layout_changed` 재계산, 삭제 재시도의 `410 deleted`는 성공 | 목(W-5)에 대해 훅 테스트 | W-4·5 |
+| **W-8** ✅ | 데이터 계층: API 클라이언트, SWR 폴링 훅, 낙관적 쓰기(DEV-9)·재시도·아웃박스, storage(try/catch+메모리 폴백). `409 layout_changed` 재계산, 삭제 재시도의 `410 deleted`는 성공 | 목(W-5)에 대해 훅 테스트 | W-4·5 |
 
 ## 그 다음 (W-8 뒤)
 
 | 단위 | 내용 | 의존 |
 | --- | --- | --- |
-| W-9 | 공통 UI: Button·Field·Chip·Badge·Banner·Toast, Sheet/Dialog(Radix) | W-6 |
+| W-9 🔎 | 공통 UI: Button·Field·Chip·Badge·Banner·Toast, Sheet/Dialog(Radix) | W-6 |
 | W-10 | 모임 만들기 `/meet/new` + 공유 시트(SCR-03·04), 총무 키 저장 | W-8·9 |
 | W-11 | 응답 흐름 `/m/[id]` (SCR-05·06: 이름 → 칠하기 → 제출, 날짜만·요일 모드) | W-7·8·9 |
 | W-12 | 결과·추천 화면 (SCR-07: 히트맵·추천 카드·필터·응답자) | W-11 |
