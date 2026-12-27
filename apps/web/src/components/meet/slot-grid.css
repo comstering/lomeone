@@ -184,6 +184,10 @@
   background: repeating-linear-gradient(135deg, transparent 0 4px, var(--sg-stripe) 4px 6px);
 }
 
+.sg-cell[data-dim] { filter: saturate(0.2) opacity(0.35); }
+.sg-cell[data-hl] { outline: 3px solid var(--text); outline-offset: -3px; z-index: 1; }
+.sg-cell[data-hl]:focus-visible { outline-color: var(--focus-ring); }
+
 /* "다른 사람 보기": 내 칸(칠함)은 그대로 두고 빈 칸에 다른 사람 응답을 깐다 */
 .sg-cell[data-other="1"]:not([aria-selected="true"]) { background: var(--heat-1); }
 .sg-cell[data-other="2"]:not([aria-selected="true"]) { background: var(--heat-2); }

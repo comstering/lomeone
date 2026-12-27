@@ -48,7 +48,17 @@ export type SlotGridProps = CommonProps &
         /** 보이는 날짜 범위("1–5 / 8일")를 밖에서 보여 줄 때. 주지 않으면 넘김 버튼 사이에 쓴다 */
         onRange?: (range: string | null) => void;
       }
-    | { mode: "heatmap"; cells: readonly SlotHeatCell[]; total: number }
+    | {
+        mode: "heatmap";
+        cells: readonly SlotHeatCell[];
+        total: number;
+        /** 흐리게 할 칸 (응답자 한 명만 보기) */
+        dim?: ReadonlySet<number>;
+        /** 테두리로 강조할 칸 (추천 구간) */
+        outline?: ReadonlySet<number>;
+        /** 이 칸이 보이도록 스크롤. 값이 바뀔 때마다 */
+        reveal?: { cell: number };
+      }
   );
 
 const ROW_HEIGHT = 32;
@@ -99,7 +109,7 @@ const Row = memo(function Row({ slot, days, startMinutes, slotsPerDay, input, st
         const value = values[d] ?? "";
         // input: "칠함|다른 사람 단계|인원", heatmap: "단계/인원"
         const [on, other, others] = value.split("|");
-        const [level, count] = value.split("/");
+        const [level, count, mark] = value.split("/");
         return (
           <div
             key={d}
@@ -109,6 +119,8 @@ const Row = memo(function Row({ slot, days, startMinutes, slotsPerDay, input, st
             data-cell={toCell(d, slot, slotsPerDay)}
             data-hour={onHour || undefined}
             data-heat={input ? undefined : level}
+            data-dim={mark === "d" || undefined}
+            data-hl={mark === "o" || undefined}
             data-other={input ? other : undefined}
             aria-selected={input ? on === "1" : undefined}
             aria-label={`${day.fullLabel} ${spokenTime(minutes)}${
@@ -412,6 +424,16 @@ export function SlotGrid(props: SlotGridProps) {
     scrollRef.current.scrollTop = Math.max(0, initialScrollSlot * ROW_HEIGHT - 40);
   }, [initialScrollSlot]);
 
+  // 객체가 바뀔 때만 움직인다 (폴링으로 다시 그려져도 가만히 있는다)
+  const reveal = props.mode === "heatmap" ? props.reveal : undefined;
+  useEffect(() => {
+    if (!reveal) return;
+    const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    bodyRef.current
+      ?.querySelector(`[data-cell="${reveal.cell}"]`)
+      ?.scrollIntoView?.({ block: "center", inline: "nearest", behavior: smooth ? "smooth" : "auto" });
+  }, [reveal]);
+
   useEffect(
     () => () => {
       cancelAnimationFrame(frameRef.current);
@@ -464,7 +486,8 @@ export function SlotGrid(props: SlotGridProps) {
           return other ? `${on}|${other.all ? "all" : other.level}|${other.count}` : on;
         }
         const heat = props.cells[cell];
-        return heat ? `${heat.all ? "all" : heat.level}/${heat.count}` : "0/0";
+        const mark = props.outline?.has(cell) ? "o" : props.dim?.has(cell) ? "d" : "";
+        return heat ? `${heat.all ? "all" : heat.level}/${heat.count}/${mark}` : `0/0/${mark}`;
       })
       .join(",");
 
