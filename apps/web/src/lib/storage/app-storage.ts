@@ -66,6 +66,11 @@ export function createAppStorage(storage: SafeStorage) {
     forgetMeet(meetId: string) {
       storage.set("lm.myMeets", (storage.get<MyMeet[]>("lm.myMeets") ?? []).filter((m) => m.id !== meetId));
     },
+    /** 칠하기 안내(코치마크)는 한 번만 */
+    coachSeen: (): boolean => storage.get<boolean>("lm.coachSeen") === true,
+    markCoachSeen() {
+      storage.set("lm.coachSeen", true);
+    },
     outbox: <T>(): T[] => storage.get<T[]>("lm.outbox") ?? [],
     saveOutbox(items: readonly unknown[]) {
       storage.set("lm.outbox", items);

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import useSWR, { useSWRConfig } from "swr";
 
 import type { ApiError, Meet, ResponseList } from "./api";
@@ -104,6 +104,8 @@ export interface MeetData {
   error?: ApiError;
   /** 내 응답·확정의 전송 상태 */
   saving: { response?: WriteState; confirmation?: WriteState };
+  /** 지금 다시 읽는다 */
+  refresh: () => void;
 }
 
 export function useMeetData(id: string): MeetData {
@@ -128,6 +130,11 @@ export function useMeetData(id: string): MeetData {
     void (meetRev < listRev ? reloadMeet() : reloadList());
   }, [meetRev, listRev, reloadMeet, reloadList]);
 
+  const refresh = useCallback(() => {
+    void reloadMeet();
+    void reloadList();
+  }, [reloadMeet, reloadList]);
+
   const saving = {
     response: writes.get(slotKey(id, "response")),
     confirmation: writes.get(slotKey(id, "confirmation")),
@@ -138,5 +145,6 @@ export function useMeetData(id: string): MeetData {
     responses: current && overlayResponses(current.meet, current.list, saving.response),
     error: meet.error ?? list.error,
     saving,
+    refresh,
   };
 }

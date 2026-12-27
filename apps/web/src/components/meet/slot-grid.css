@@ -174,11 +174,52 @@
 .sg-cell[data-heat="5"] { background: var(--heat-5); }
 /* 전원: 색 + 테두리 + 줄무늬 (색만으로 구분하지 않는다, DAC-06) */
 .sg-cell[data-heat="all"] { background: var(--heat-all); }
-.sg-cell[data-heat="all"]::after {
+.sg-cell[data-heat="all"]::after,
+.sg-cell[data-other="all"]:not([aria-selected="true"])::after {
   content: "";
   position: absolute;
   inset: 2px;
   border: 2px solid var(--heat-all-ring);
   border-radius: 3px;
   background: repeating-linear-gradient(135deg, transparent 0 4px, var(--sg-stripe) 4px 6px);
+}
+
+/* "다른 사람 보기": 내 칸(칠함)은 그대로 두고 빈 칸에 다른 사람 응답을 깐다 */
+.sg-cell[data-other="1"]:not([aria-selected="true"]) { background: var(--heat-1); }
+.sg-cell[data-other="2"]:not([aria-selected="true"]) { background: var(--heat-2); }
+.sg-cell[data-other="3"]:not([aria-selected="true"]) { background: var(--heat-3); }
+.sg-cell[data-other="4"]:not([aria-selected="true"]) { background: var(--heat-4); }
+.sg-cell[data-other="5"]:not([aria-selected="true"]) { background: var(--heat-5); }
+.sg-cell[data-other="all"]:not([aria-selected="true"]) { background: var(--heat-all); }
+.sg-cell[data-other]:not([data-other="0"])[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--accent-fg); }
+
+.sg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 359px) {
+  .sg-bar { gap: 4px; }
+}
+
+/* 날짜가 화면보다 많을 때 (R-03-3) */
+.sg-pager {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text-subtle);
+}
+.sg-pager button {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  cursor: pointer;
+}
+.sg-pager button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
