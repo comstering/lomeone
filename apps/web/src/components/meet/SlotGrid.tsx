@@ -37,7 +37,15 @@ interface CommonProps {
 
 export type SlotGridProps = CommonProps &
   (
-    | { mode: "input"; value: ReadonlySet<number>; onChange: (next: Set<number>) => void }
+    | {
+        mode: "input";
+        value: ReadonlySet<number>;
+        onChange: (next: Set<number>) => void;
+        /** "다른 사람 보기": 내 칸 아래에 깔리는 다른 사람 응답 */
+        others?: readonly SlotHeatCell[];
+        /** 그리드 위 도구 줄. 넘김 버튼이 같은 줄에 붙는다 (줄을 따로 쓰면 낮은 화면에서 8행이 안 보인다) */
+        toolbar?: React.ReactNode;
+      }
     | { mode: "heatmap"; cells: readonly SlotHeatCell[]; total: number }
   );
 
@@ -87,6 +95,8 @@ const Row = memo(function Row({ slot, days, startMinutes, slotsPerDay, input, st
       </div>
       {days.map((day, d) => {
         const value = values[d] ?? "";
+        // input: "칠함|다른 사람 단계|인원", heatmap: "단계/인원"
+        const [on, other, others] = value.split("|");
         const [level, count] = value.split("/");
         return (
           <div
@@ -97,8 +107,11 @@ const Row = memo(function Row({ slot, days, startMinutes, slotsPerDay, input, st
             data-cell={toCell(d, slot, slotsPerDay)}
             data-hour={onHour || undefined}
             data-heat={input ? undefined : level}
-            aria-selected={input ? value === "1" : undefined}
-            aria-label={`${day.fullLabel} ${spokenTime(minutes)}${input ? "" : `, ${count}/${total}명 가능`}`}
+            data-other={input ? other : undefined}
+            aria-selected={input ? on === "1" : undefined}
+            aria-label={`${day.fullLabel} ${spokenTime(minutes)}${
+              input ? (others ? `, 다른 사람 ${others}명 가능` : "") : `, ${count}/${total}명 가능`
+            }`}
           />
         );
       })}
@@ -123,6 +136,8 @@ export function SlotGrid(props: SlotGridProps) {
   const [focus, setFocus] = useState<GridPoint>({ day: 0, slot: 0 });
   const [announce, setAnnounce] = useState("");
   const [tip, setTip] = useState<{ cell: number; x: number; y: number } | null>(null);
+  /** 날짜가 화면보다 많을 때 보이는 범위. 다 보이면 null */
+  const [page, setPage] = useState<{ first: number; size: number } | null>(null);
   // 날짜·시간이 바뀌어도 포커스 칸이 격자 안에 있게
   const focusDay = Math.min(focus.day, days.length - 1);
   const focusSlot = Math.min(focus.slot, slotsPerDay - 1);
@@ -410,11 +425,38 @@ export function SlotGrid(props: SlotGridProps) {
     return () => clearTimeout(timer);
   }, [tip]);
 
+  const columnWidth = () => cellElement({ day: 0, slot: 0 })?.getBoundingClientRect().width ?? 0;
+
+  const measurePage = useCallback(() => {
+    const scroller = scrollRef.current;
+    const first = bodyRef.current?.querySelector<HTMLElement>('[data-cell="0"]');
+    const width = first?.getBoundingClientRect().width ?? 0;
+    if (!scroller || !first || !width || !scroller.clientWidth) return;
+    const size = Math.max(1, Math.round((scroller.clientWidth - first.offsetLeft) / width));
+    const next = size < days.length ? { first: Math.min(Math.round(scroller.scrollLeft / width), days.length - size), size } : null;
+    setPage((prev) => (prev?.first === next?.first && prev?.size === next?.size ? prev : next));
+  }, [days.length]);
+
+  useEffect(() => {
+    measurePage();
+    window.addEventListener("resize", measurePage);
+    return () => window.removeEventListener("resize", measurePage);
+  }, [measurePage]);
+
+  const turnPage = (direction: 1 | -1) => {
+    if (!page) return;
+    scrollRef.current?.scrollBy({ left: direction * page.size * columnWidth(), behavior: "smooth" });
+  };
+
   const rowState = (slot: number) =>
     days
       .map((_, day) => {
         const cell = toCell(day, slot, slotsPerDay);
-        if (props.mode === "input") return props.value.has(cell) ? "1" : "0";
+        if (props.mode === "input") {
+          const on = props.value.has(cell) ? "1" : "0";
+          const other = props.others?.[cell];
+          return other ? `${on}|${other.all ? "all" : other.level}|${other.count}` : on;
+        }
         const heat = props.cells[cell];
         return heat ? `${heat.all ? "all" : heat.level}/${heat.count}` : "0/0";
       })
@@ -432,7 +474,32 @@ export function SlotGrid(props: SlotGridProps) {
 
   return (
     <div className="sg" data-mode={props.mode}>
-      <div ref={scrollRef} className="sg-scroll" onScroll={tip ? () => setTip(null) : undefined}>
+      {(page || (props.mode === "input" && props.toolbar)) && (
+        <div className="sg-bar">
+          {props.mode === "input" && props.toolbar}
+          {page && (
+            <div className="sg-pager">
+              <button type="button" aria-label="이전 날짜" disabled={page.first <= 0} onClick={() => turnPage(-1)}>
+                ‹
+              </button>
+              <span aria-live="polite">
+                {page.first + 1}–{page.first + page.size}/{days.length}일
+              </span>
+              <button type="button" aria-label="다음 날짜" disabled={page.first + page.size >= days.length} onClick={() => turnPage(1)}>
+                ›
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      <div
+        ref={scrollRef}
+        className="sg-scroll"
+        onScroll={() => {
+          if (tip) setTip(null);
+          measurePage();
+        }}
+      >
         <div
           className="sg-table"
           role="grid"

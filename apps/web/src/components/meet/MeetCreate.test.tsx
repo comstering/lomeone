@@ -9,9 +9,15 @@ import { BASE, newLayer, server } from "@/data/test-server";
 
 import { MeetCreateForm, type CreateMeetBody } from "./MeetCreateForm";
 
+const push = vi.fn<(href: string) => void>();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterAll(() => server.close());
-beforeEach(() => window.localStorage.clear());
+beforeEach(() => {
+  window.localStorage.clear();
+  push.mockClear();
+});
 afterEach(() => {
   cleanup();
   server.resetHandlers();
@@ -167,28 +173,14 @@ describe("NewMeet", () => {
     return layer;
   };
 
-  it("만들면 총무 키를 저장하고 공유 시트를 연다. 닫으면 다시 공유하기에 포커스", async () => {
+  it("만들면 총무 키를 저장하고 모임 페이지로 간다", async () => {
     const layer = open();
     fireEvent.click(submit());
-    const dialog = await screen.findByRole("dialog", { name: "링크가 만들어졌어요" });
+    await vi.waitFor(() => expect(push).toHaveBeenCalled());
     const [mine] = layer.storage.myMeets();
     expect(mine!.role).toBe("admin");
     expect(layer.storage.adminKey(mine!.id)).toMatch(/^[0-9A-Za-z]{22}$/);
-
-    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
-    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    await act(async () => void fireEvent.click(screen.getByText("총무 링크 복사")));
-    expect(writeText.mock.calls[0]![0]).toContain(`/m/${mine!.id}?k=${layer.storage.adminKey(mine!.id)}`);
-    await act(async () => void fireEvent.click(screen.getByText("링크 복사")));
-    expect(writeText.mock.calls[1]![0]).toBe(`${window.location.origin}/m/${mine!.id}`);
-
-    writeText.mockRejectedValueOnce(new Error("denied"));
-    await act(async () => void fireEvent.click(screen.getByText(/^(복사됨 ✓|링크 복사)$/, { selector: "button.bg-accent" })));
-    expect(screen.getByRole("alert").textContent).toContain("길게 눌러");
-    expect((screen.getByLabelText("복사할 주소") as HTMLInputElement).value).toContain(mine!.id);
-
-    fireEvent.keyDown(dialog, { key: "Escape" });
-    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe("공유하기"));
+    expect(push).toHaveBeenCalledWith(`/m/${mine!.id}?created=1`);
   });
 
   it("연결이 끊기면 입력을 두고 다시 보낼 수 있다", async () => {
@@ -201,6 +193,6 @@ describe("NewMeet", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("연결이 불안정해요");
     expect(screen.getByText("5일 선택됨")).toBeTruthy();
     fireEvent.click(screen.getByText("다시 보내기"));
-    expect(await screen.findByRole("dialog")).toBeTruthy();
+    await vi.waitFor(() => expect(push).toHaveBeenCalled());
   });
 });

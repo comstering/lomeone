@@ -9,3 +9,4 @@ export * from "./ics";
 export * from "./selection";
 export * from "./layout";
 export * from "./quick-dates";
+export * from "./name";

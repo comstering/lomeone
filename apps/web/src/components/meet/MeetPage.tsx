@@ -1,0 +1,315 @@
+"use client";
+
+// /m/[id] (PRD §5.3). W-11은 응답 흐름(SCR-05·06·06b)까지. 결과(W-12)·확정과 총무 관리(W-13) 자리는 안내만 둔다.
+import { nameKey, resolveView, toCells, toKeys } from "@lomeone/core";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import { Banner } from "@/components/ui/Banner";
+import { Button } from "@/components/ui/Button";
+import { Chip } from "@/components/ui/Chip";
+import { useToast } from "@/components/ui/Toast";
+import type { ApiError, Meet, MeetResponse } from "@/data/api";
+import { useDataLayer, useMeetData } from "@/data/hooks";
+import { layoutOf } from "@/data/meet-layout";
+
+import { dateSummary, shareSummary } from "./meet-format";
+import { NameStep } from "./NameStep";
+import { PickStep, type Draft } from "./PickStep";
+import { ShareSheet } from "./ShareSheet";
+
+export const MAX_RESPONSES = 100;
+
+const GONE = {
+  not_found: { title: "모임을 찾을 수 없어요", body: "링크 주소가 맞는지 확인해 주세요" },
+  expired: { title: "끝난 모임이에요", body: "모임 날짜가 지나 90일 뒤 자동으로 지워졌어요" },
+  deleted: { title: "총무가 지운 모임이에요", body: "" },
+};
+
+const goneKind = (error?: ApiError) => (error && error.kind in GONE ? (error.kind as keyof typeof GONE) : null);
+
+const EMPTY: Draft = { name: "", yes: new Set(), maybe: new Set() };
+
+export function MeetRoute() {
+  const { id } = useParams<{ id: string }>();
+  return <MeetPage key={id} id={id} />;
+}
+
+export function MeetPage({ id }: { id: string }) {
+  const data = useDataLayer();
+  const toast = useToast();
+  const { meet, responses, error, saving, refresh } = useMeetData(id);
+
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [step, setStep] = useState<"name" | "pick">("name");
+  const [editing, setEditing] = useState(false);
+  const [listOnly, setListOnly] = useState(false);
+  const [seenError, setSeenError] = useState<ApiError>();
+
+  const write = saving.response;
+  const failed = write?.status === "failed" ? write : undefined;
+  const failure = failed?.error;
+
+  // 서버가 거절하면 입력하던 화면으로 되돌린다. 입력은 그대로 남긴다 (새로고침 뒤면 보낸 내용에서 되살린다)
+  if (failure && failure !== seenError && failed?.item.kind === "response") {
+    setSeenError(failure);
+    const { body, layout } = failed.item;
+    if (!draft.name) {
+      setDraft({
+        name: body.name,
+        yes: new Set(toKeys(layout, body.availability.yes)),
+        maybe: new Set(toKeys(layout, body.availability.maybe ?? [])),
+      });
+    }
+    setEditing(true);
+    setStep(failure.kind === "name_taken" || failure.kind === "meet_full" ? "name" : "pick");
+  }
+  // 확정·마감·삭제 같은 서버 상태를 바로 읽는다
+  useEffect(() => {
+    if (failure) refresh();
+  }, [failure, refresh]);
+
+  // 전송이 끝났을 때만 알린다 (낙관적 화면은 이미 바뀌어 있다)
+  const sending = useRef(false);
+  useEffect(() => {
+    if (sending.current && !write) toast("응답을 보냈어요");
+    sending.current = write !== undefined && write.status !== "failed";
+  }, [write, toast]);
+
+  const gone = goneKind(error) ?? goneKind(failure);
+  if (gone) return <Gone {...GONE[gone]} />;
+  if (!meet || !responses) {
+    if (!error) return <MeetLoading />;
+    return (
+      <Frame>
+        <Banner tone="error" action={<Button size="sm" onClick={refresh}>다시 시도</Button>}>
+          모임을 불러오지 못했어요. 연결을 확인해 주세요
+        </Banner>
+      </Frame>
+    );
+  }
+
+  const identity = data.storage.identity(id);
+  const mine = responses.responses.find((r) => r.id === identity?.responderId);
+  const others = responses.responses.filter((r) => r.id !== identity?.responderId);
+  const state = meet.status === "confirmed" ? "confirmed" : meet.status === "closed" ? "closed" : "open";
+  const { view } = resolveView({ viewer: meet.viewer, state, hasMyResponse: Boolean(mine) });
+  const full = !mine && (responses.responses.length >= MAX_RESPONSES || failure?.kind === "meet_full");
+
+  const startEdit = () => {
+    const layout = layoutOf(meet);
+    if (mine) {
+      setDraft({
+        name: mine.name,
+        yes: new Set(toKeys(layout, mine.availability.yes)),
+        maybe: new Set(toKeys(layout, mine.availability.maybe ?? [])),
+      });
+    }
+    setStep(mine ? "pick" : "name");
+    setEditing(true);
+  };
+
+  const submit = () => {
+    const layout = layoutOf(meet);
+    data.submitResponse(meet, {
+      name: draft.name,
+      yes: toCells(layout, draft.yes),
+      maybe: toCells(layout, draft.maybe),
+    });
+    setEditing(false);
+  };
+
+  const form = state === "open" && (view === "join" || editing);
+
+  if (form && step === "pick" && !full) {
+    return (
+      <PickStep
+        meet={meet}
+        draft={draft}
+        onDraft={setDraft}
+        others={others}
+        editing={Boolean(mine)}
+        failure={failure}
+        onBack={() => (mine ? setEditing(false) : setStep("name"))}
+        onRename={() => setStep("name")}
+        onSubmit={submit}
+        coach={data.storage}
+      />
+    );
+  }
+
+  if (form && !(full && listOnly)) {
+    return (
+      <Frame>
+        <MeetSummary meet={meet} count={responses.responses.length} />
+        <NameStep
+          value={draft.name}
+          onChange={(name) => setDraft({ ...draft, name })}
+          others={others}
+          rejected={failed?.item.kind === "response" && failure?.kind === "name_taken" ? nameKey(failed.item.body.name) : undefined}
+          full={full}
+          onShowList={() => setListOnly(true)}
+          onNext={() => setStep("pick")}
+        />
+      </Frame>
+    );
+  }
+
+  return (
+    <Frame>
+      <MeetSummary meet={meet} count={responses.responses.length} />
+      {write && write.status === "retrying" && (
+        <Banner tone="error" action={<Button size="sm" onClick={() => data.queue.retry()}>다시 보내기</Button>}>
+          연결이 불안정해요. 입력한 내용은 그대로 있어요.
+        </Banner>
+      )}
+      {state === "confirmed" ? (
+        <Section title="시간이 확정된 모임이에요">
+          <p className="text-text-muted">응답 수정은 총무에게 요청하세요</p>
+        </Section>
+      ) : (
+        <>
+          {state === "closed" && <Banner tone="warning">응답이 마감됐어요</Banner>}
+          <Respondents list={responses.responses} />
+          {view === "admin" && <AdminShare meet={meet} />}
+          {full && listOnly ? (
+            <Button size="lg" block onClick={() => setListOnly(false)}>
+              돌아가기
+            </Button>
+          ) : (
+            state === "open" && (
+              <Button variant={view === "admin" ? "secondary" : "primary"} size="lg" block onClick={startEdit}>
+                {mine ? "내 응답 수정" : "내 응답 남기기"}
+              </Button>
+            )
+          )}
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** 이름 입력·결과 자리의 공통 틀 (SCR-05의 축소 헤더) */
+function Frame({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <header className="bg-bg border-border sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-14 max-w-[600px] items-center px-(--gutter)">
+          <Link href="/" className="text-[16px] font-bold">
+            로미원
+          </Link>
+        </div>
+      </header>
+      <main className="mx-auto flex max-w-[600px] flex-col gap-5 px-(--gutter) pt-6 pb-[calc(var(--bar-h)+56px)] lg:pb-16">
+        {children}
+      </main>
+    </>
+  );
+}
+
+function MeetSummary({ meet, count }: { meet: Meet; count: number }) {
+  return (
+    <div>
+      <h1 className="text-h1 mb-1 break-words">{meet.title}</h1>
+      <p className="text-text-muted flex flex-wrap gap-x-3 gap-y-1 text-[14px]">
+        <span>{dateSummary(meet)}</span>
+        {meet.timeStart && meet.timeEnd && (
+          <span>
+            {meet.timeStart} ~ {meet.timeEnd}
+          </span>
+        )}
+        <span>{count}명 응답</span>
+      </p>
+    </div>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-h2">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Respondents({ list }: { list: MeetResponse[] }) {
+  return (
+    <Section title="응답한 사람">
+      {list.length === 0 ? (
+        <p className="text-text-muted">아직 아무도 응답하지 않았어요</p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {list.map((r) => (
+            <li key={r.id}>
+              <Chip>{r.name}</Chip>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+/** 만든 직후에는 공유 시트를 바로 연다 (SCR-04) */
+function AdminShare({ meet }: { meet: Meet }) {
+  const data = useDataLayer();
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).has("created"));
+  const button = useRef<HTMLButtonElement>(null);
+  // 저절로 연 시트는 돌아갈 곳이 없어, 닫으면 다시 여는 버튼에 포커스를 준다
+  const autoOpened = useRef(open);
+  useEffect(() => {
+    if (open || !autoOpened.current) return;
+    autoOpened.current = false;
+    button.current?.focus({ preventScroll: true });
+  }, [open]);
+  useEffect(() => {
+    // 새로고침할 때 다시 열리지 않게 표시를 지운다
+    if (window.location.search.includes("created")) window.history.replaceState(null, "", window.location.pathname);
+  }, []);
+  const url = `${window.location.origin}/m/${meet.id}`;
+  const adminKey = data.storage.adminKey(meet.id);
+  return (
+    <>
+      <Button ref={button} variant="primary" size="lg" block onClick={() => setOpen(true)}>
+        공유하기
+      </Button>
+      <ShareSheet
+        open={open}
+        onOpenChange={setOpen}
+        title={meet.title}
+        summary={shareSummary(meet)}
+        url={url}
+        adminUrl={`${url}?k=${adminKey}`}
+        persistent={data.storage.persistent}
+      />
+    </>
+  );
+}
+
+function Gone({ title, body }: { title: string; body: string }) {
+  return (
+    <Frame>
+      <Section title={title}>{body && <p className="text-text-muted">{body}</p>}</Section>
+      <Link href="/meet/new" className="bg-accent text-accent-fg rounded-lg grid min-h-[52px] place-items-center font-semibold">
+        새 약속 만들기
+      </Link>
+    </Frame>
+  );
+}
+
+export function MeetLoading() {
+  return (
+    <Frame>
+      <p className="sr-only" role="status">
+        모임을 불러오는 중이에요
+      </p>
+      <div aria-hidden="true" className="flex animate-pulse flex-col gap-3 motion-reduce:animate-none">
+        <div className="bg-bg-subtle rounded-md h-8 w-1/2" />
+        <div className="bg-bg-subtle rounded-md h-5 w-3/4" />
+        <div className="bg-bg-subtle rounded-lg h-40" />
+      </div>
+    </Frame>
+  );
+}
