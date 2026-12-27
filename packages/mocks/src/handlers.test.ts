@@ -249,6 +249,58 @@ describe("모임 수정과 layoutRev", () => {
   });
 });
 
+describe("마감 형식·범위와 만료 시각", () => {
+  const create = async (body: Record<string, unknown>) =>
+    call("POST", "/meets", {
+      body: { mode: "datetime", dates: ["2027-01-05", "2027-01-07"], timezone: "Asia/Seoul", ...body },
+    });
+
+  it("마감 상한은 모임 시간대의 마지막 날짜 23:30", async () => {
+    expect((await create({ deadline: "2027-01-07T23:30:00+09:00" })).status).toBe(201);
+    expect((await create({ deadline: "2027-01-07T14:30:00Z" })).status).toBe(201);
+    expect((await create({ deadline: "2027-01-07T23:31:00+09:00" })).status).toBe(422);
+  });
+
+  it("날짜를 빼서 그대로 둔 마감이 새 마지막 날짜 23:30을 넘으면 거절한다", async () => {
+    const { data } = await create({ deadline: "2027-01-05T23:45:00+09:00" });
+    const res = await call("PATCH", `/meets/${data.meet.id}`, {
+      admin: data.adminKey,
+      body: { dates: ["2027-01-05"] },
+    });
+    expect([res.status, res.data.reason]).toEqual([422, "deadline_out_of_range"]);
+  });
+
+  it.each(["2027-01-06", "2027-01-06T10:00:00", "2027-02-30T10:00:00Z", "2027-01-06T24:00:00Z", "Jan 6 2027"])(
+    "마감 %s 는 RFC 3339가 아니라 422",
+    async (deadline) => {
+      expect((await create({ deadline })).status).toBe(422);
+    },
+  );
+
+  it("마감은 UTC로 돌려주고 같은 시각의 다른 표기는 변경이 아니다", async () => {
+    const { data } = await create({ deadline: "2027-01-06T10:00:00+09:00" });
+    expect(data.meet.deadline).toBe("2027-01-06T01:00:00.000Z");
+    const res = await call("PATCH", `/meets/${data.meet.id}`, {
+      admin: data.adminKey,
+      body: { deadline: "2027-01-06T01:00:00Z" },
+    });
+    expect(res.data.updatedAt).toBe(data.meet.updatedAt);
+  });
+
+  it.each([
+    ["Asia/Seoul", "2027-04-07T15:00:00.000Z"],
+    ["America/New_York", "2027-04-08T04:00:00.000Z"],
+    ["UTC", "2027-04-08T00:00:00.000Z"],
+  ])("만료는 %s 기준 마지막 날짜 다음 날 00:00 + 90일", async (timezone, expected) => {
+    const { data } = await create({ timezone });
+    expect(data.meet.expiresAt).toBe(expected);
+    now = new Date(Date.parse(expected) - 1);
+    expect((await call("GET", `/meets/${data.meet.id}`)).status).toBe(200);
+    now = new Date(expected);
+    expect((await call("GET", `/meets/${data.meet.id}`)).status).toBe(410);
+  });
+});
+
 describe("만료·요약·픽스처", () => {
   it("마지막 날짜 + 90일이 지나면 410 expired", async () => {
     const { id } = await createMeet();

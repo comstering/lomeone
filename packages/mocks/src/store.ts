@@ -85,6 +85,27 @@ function dateIn(timezone: string, at: Date): string {
   }).format(at);
 }
 
+function addDays(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** 그 시간대의 벽시계 시각(YYYY-MM-DD, HH:mm)을 epoch ms로 */
+function zonedTime(date: string, time: string, timezone: string): number {
+  const wall = Date.parse(`${date}T${time}:00Z`);
+  const format = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: timezone,
+    dateStyle: "short",
+    timeStyle: "medium",
+  });
+  const offset = (at: number) => Date.parse(`${format.format(at).replace(" ", "T")}Z`) - at;
+  // 서머타임 경계를 위해 구한 시각의 오프셋으로 한 번 더 맞춘다
+  return wall - offset(wall - offset(wall));
+}
+
+function lastDeadline(lastDate: string, timezone: string): number {
+  return zonedTime(lastDate, "23:30", timezone);
+}
+
 const layoutOf = (s: Settings): Layout => ({
   days: s.mode === "weekday" ? s.weekdays : s.dates,
   time: s.mode === "date_only" ? null : { start: s.timeStart, end: s.timeEnd },
@@ -208,7 +229,7 @@ export class MockStore {
     const lastDate = patch.dates.at(-1);
     const datesChanged = patch.dates.join() !== record.dates.join();
     if (!deadlineChanged && datesChanged && patch.deadline && lastDate) {
-      if (dateIn(record.timezone, new Date(patch.deadline)) > lastDate) throw deny("deadline_out_of_range");
+      if (Date.parse(patch.deadline) > lastDeadline(lastDate, record.timezone)) throw deny("deadline_out_of_range");
     }
 
     if (layoutChanged || deadlineChanged || patch.title !== record.title) {
@@ -452,19 +473,20 @@ export class MockStore {
     if (s.mode !== "date_only" && s.timeEnd <= s.timeStart) throw invalid("timeEnd", "시작보다 늦어야 해요");
   }
 
-  /** R-01-8: 지금+1시간 ~ 마지막 후보 날짜 23:30 (요일 모드는 4주). 시간대 오차는 목에서 따지지 않는다 */
+  /** R-01-8: 지금+1시간 ~ 모임 시간대의 마지막 후보 날짜 23:30 (요일 모드는 4주) */
   private deadlineInRange(s: Settings, timezone: string): boolean {
     const at = Date.parse(s.deadline!);
     const min = this.now().getTime() + 3_600_000;
     if (at < min) return false;
     if (s.mode === "weekday") return at <= this.now().getTime() + 28 * DAY_MS;
-    return dateIn(timezone, new Date(at)) <= s.dates[s.dates.length - 1]!;
+    return at <= lastDeadline(s.dates[s.dates.length - 1]!, timezone);
   }
 
-  /** F-20: 마지막 날짜 + 90일, 요일 모드는 마지막 활동 + 90일 */
+  /** F-20: 날짜 모드는 모임 시간대의 마지막 날짜 다음 날 00:00 + 90일, 요일 모드는 마지막 활동 + 90일 */
   private expiresAt(record: Record_): number {
     if (record.mode !== "weekday") {
-      return Date.parse(`${record.dates[record.dates.length - 1]}T00:00:00Z`) + (RETENTION_DAYS + 1) * DAY_MS;
+      const last = record.dates[record.dates.length - 1]!;
+      return zonedTime(addDays(last, RETENTION_DAYS + 1), "00:00", record.timezone);
     }
     return Date.parse(record.lastActivityAt) + RETENTION_DAYS * DAY_MS;
   }
