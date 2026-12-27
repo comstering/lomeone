@@ -23,7 +23,7 @@
 - `apps/web/AGENTS.md`: Next 16은 기존 지식과 다르다 → 코딩 전 `apps/web/node_modules/next/dist/docs/`를 읽는다. 루트 `AGENTS.md`: Turborepo도 설치 버전 문서를 먼저 읽는다.
 - 스킬은 `.claude/skills/`. 필요하면 `skill-finder` 절차로 직접 추가하고 루트 `CLAUDE.md`에 기록한다.
 - 목 켜기: `NEXT_PUBLIC_API_MOCKING=1 pnpm dev`. `apps/web/public/mockServiceWorker.js`는 msw 생성 파일이라 msw를 올리면 `node_modules/msw/lib/`에서 다시 복사한다.
-- Next는 16.4.1 (2026-12-26, critical 권고 GHSA-2464-fhr4-w9xw·GHSA-673q-mjm6-r5xr 대응). `pnpm audit --prod`에 next moderate 7건(패치 >=16.4.5)이 남아 있다. `next build`·`dev` 첫 실행이 취약점 알림으로 멈추면 같은 명령을 다시 실행한다.
+- Next는 16.4.6 (2026-12-27, 사용자 승인). 16.4.1에 남아 있던 next moderate 권고는 `pnpm audit --prod`에서 사라졌다. 남은 3건: `packages/mocks>msw>vite` 8.3.3 critical(GHSA-p4f5-76q4-ffq7, 패치 >=8.3.7, 개발 서버 취약점), `next`가 끌어오는 `semver` moderate 2건.
 - INP 측정은 `pnpm build` → `pnpm --filter @lomeone/web start` → `pnpm --filter @lomeone/web measure:inp`. 처음이면 `apps/web`에서 `pnpm exec playwright install chromium`.
 
 ## 3. 현재 상태
@@ -68,7 +68,7 @@
 - 폴링의 조건부 요청을 브라우저 캐시에 맡기는 것(DEV-21)은 목으로 확인할 수 없다(서비스 워커가 HTTP 캐시 앞에서 받아 `If-None-Match`가 붙지 않는다). 실제 서버나 로컬 HTTP 서버가 필요
 - **W-5**: 실제 백엔드와의 대조(아직 구현 중). 목은 rate limit(429)·CORS를 흉내 내지 않는다. 마감 상한의 시간대 계산은 날짜 단위 근사. `date_only` 확정의 `previous`에는 시간이 없다(계약 `previous`가 cells만)
 - **W-8**: 화면이 없어 브라우저에서는 돌려 보지 않았다(jsdom + msw node 테스트만). 여러 탭을 열면 `lm.outbox`를 마지막 탭이 덮어쓴다. 실제 백엔드·CORS 연동 전
-- **Next.js**: moderate 7건(패치 >=16.4.5) 업그레이드는 사용자 결정 대기
+- **의존성 권고**: `vite` critical(>=8.3.7)·`semver` moderate 2건 처리는 결정 대기
 
 ## 4. 다음 할 일 (순서대로)
 1. W-9 PR #30 검수·머지(사용자).
@@ -91,6 +91,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-27 | Next 16.4.1 → 16.4.6 (`fix/next-16-4-6`, #30 머지 후 머지) |
 | 2026-12-26 | W-9(`feat/common-ui`): Button·TextField·Chip·Badge·Banner·Toast·Sheet와 `/proto/ui`. web 테스트 29건 |
 | 2026-12-26 | W-8(`feat/data-layer`): API 래퍼·SWR 폴링 훅·낙관적 쓰기 대기열·아웃박스·storage, `Layout` 변환을 `core`로 이동. 테스트 core 68·mocks 17·web 52 |
 | 2026-12-26 | W-5(`feat/mocks-contract-v02`): 계약 v0.2(DEV-19~21), `packages/mocks`(MSW 3) + `MockGate`. Vitest 14건, 개발 서버 + Chrome에서 200·201·304·410 확인, 끈 빌드에 목 코드 없음 확인 |
