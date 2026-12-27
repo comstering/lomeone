@@ -12,7 +12,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  max-height: 85dvh;
+  max-height: min(85dvh, calc(100dvh - 64px)); /* 위 64px = 토스트 자리 */
   overflow: auto;
   overscroll-behavior: contain;
   border-radius: var(--r-xl) var(--r-xl) 0 0;
@@ -24,16 +24,16 @@
 }
 
 .ui-sheet-tall {
-  max-height: 92dvh;
+  max-height: calc(100dvh - 64px);
 }
 
 /* dvh를 모르는 구형 WebView. 같은 규칙에 두 줄로 쓰면 빌드가 앞줄을 지운다 */
 @supports not (height: 1dvh) {
   .ui-sheet {
-    max-height: 85vh;
+    max-height: min(85vh, calc(100vh - 64px));
   }
   .ui-sheet-tall {
-    max-height: 92vh;
+    max-height: calc(100vh - 64px);
   }
 }
 
@@ -96,6 +96,15 @@
   animation: ui-toast-in 200ms ease-out;
 }
 
+/* 시트·모달이 열려 있으면 화면 위: 시트의 버튼을 가리지 않게 */
+:root:has(.ui-sheet[data-state="open"]) .ui-toast-region {
+  top: calc(8px + env(safe-area-inset-top));
+  bottom: auto;
+}
+:root:has(.ui-sheet[data-state="open"]) .ui-toast {
+  animation-name: ui-toast-in-top;
+}
+
 @keyframes ui-slide-up {
   from {
     transform: translateY(105%);
@@ -132,6 +141,12 @@
   from {
     opacity: 0;
     transform: translateY(16px);
+  }
+}
+@keyframes ui-toast-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
   }
 }
 
