@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -35,6 +35,10 @@ export function ShareSheet({
   const [copied, setCopied] = useState<"link" | "admin">();
   /** 복사가 안 되는 환경에서 직접 고를 수 있게 보여 준다 */
   const [manual, setManual] = useState<string>();
+  const manualBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    manualBox.current?.scrollIntoView?.({ block: "nearest" });
+  }, [manual]);
 
   const copy = async (kind: "link" | "admin", text: string, message: string) => {
     if (!(await copyText(text))) {
@@ -74,7 +78,7 @@ export function ShareSheet({
       </div>
 
       {manual && (
-        <div ref={(el) => el?.scrollIntoView?.({ block: "nearest" })} className="flex flex-col gap-2">
+        <div ref={manualBox} className="flex flex-col gap-2">
           <p role="alert" className="text-caption text-danger font-medium">
             복사하지 못했어요. 주소를 길게 눌러 복사해 주세요
           </p>
