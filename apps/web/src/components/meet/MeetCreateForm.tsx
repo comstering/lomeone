@@ -97,12 +97,12 @@ export function MeetCreateForm({
   const missing = (dow ? weekdays.size : dates.size) === 0;
   const pickOne = dow ? "요일을 하나 이상 골라 주세요" : "날짜를 하나 이상 골라 주세요";
   const reason = missing
-      ? pickOne
-      : !allDay && to <= from
-        ? "끝나는 시간은 시작 시간보다 늦어야 해요"
-        : titleLength > TITLE_MAX
-          ? `모임 이름은 ${TITLE_MAX}자까지예요`
-          : null;
+    ? pickOne
+    : !allDay && to <= from
+      ? "끝나는 시간은 시작 시간보다 늦어야 해요"
+      : titleLength > TITLE_MAX
+        ? `모임 이름은 ${TITLE_MAX}자까지예요`
+        : null;
 
   const toggleDate = (date: string, on: boolean) => {
     if (on && !dates.has(date) && dates.size >= MAX_DATES) {
