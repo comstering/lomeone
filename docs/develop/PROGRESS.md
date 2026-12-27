@@ -91,6 +91,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
+| 2026-12-27 | Next 16.4.1 → 16.4.6 (`fix/next-16-4-6`, #30 머지 후 머지) |
 | 2026-12-26 | W-9(`feat/common-ui`): Button·TextField·Chip·Badge·Banner·Toast·Sheet와 `/proto/ui`. web 테스트 29건 |
 | 2026-12-26 | W-8(`feat/data-layer`): API 래퍼·SWR 폴링 훅·낙관적 쓰기 대기열·아웃박스·storage, `Layout` 변환을 `core`로 이동. 테스트 core 68·mocks 17·web 52 |
 | 2026-12-26 | W-5(`feat/mocks-contract-v02`): 계약 v0.2(DEV-19~21), `packages/mocks`(MSW 3) + `MockGate`. Vitest 14건, 개발 서버 + Chrome에서 200·201·304·410 확인, 끈 빌드에 목 코드 없음 확인 |
