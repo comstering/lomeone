@@ -6,6 +6,17 @@ import { useEffect, useRef } from "react";
 /** 우리가 만든 칸을 되돌리는 중. history.back()은 늦게 끝나 그 사이 칠하기 화면이 다시 열릴 수 있다 */
 let popping = false;
 let ownPop: Event | undefined;
+/** ← 를 눌러 popstate를 기다리는 중: 연달아 눌러도 한 칸만 되돌린다 */
+let goingBack = false;
+
+function pressBack(fallback: () => void) {
+  if (goingBack || popping) return;
+  if (!window.history.state?.lmPick) return fallback();
+  goingBack = true;
+  // 사용자가 누른 뒤로 가기라 ownPop으로 치지 않는다
+  window.addEventListener("popstate", () => void (goingBack = false), { once: true });
+  window.history.back();
+}
 
 /** 화면 버튼으로 칠하기를 나갈 때 만든 칸을 되돌린다 */
 function popPick() {
@@ -40,7 +51,7 @@ export function usePickHistory(onBack: () => void) {
   }, []);
 
   return {
-    goBack: () => (!popping && window.history.state?.lmPick ? window.history.back() : back.current()),
+    goBack: () => pressBack(() => back.current()),
     leaving: (action: () => void) => () => {
       action();
       popPick();

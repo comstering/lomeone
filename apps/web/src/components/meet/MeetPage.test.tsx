@@ -187,6 +187,21 @@ describe("MeetPage 응답 흐름", () => {
     expect(document.activeElement?.textContent).toBe("가능한 시간을 알려주세요");
   });
 
+  it("← 를 연달아 눌러도 방문 기록은 한 칸만 되돌린다", async () => {
+    const { id } = await participantMeet();
+    open(id);
+    await enterName("지원");
+    const back = vi.spyOn(window.history, "back");
+    const arrow = screen.getByRole("button", { name: "뒤로" });
+    act(() => {
+      fireEvent.click(arrow);
+      fireEvent.click(arrow);
+    });
+    expect(back).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.getByLabelText("이름")).toBeTruthy());
+    back.mockRestore();
+  });
+
   it("날짜만 모드는 돼요·애매를 보낸다", async () => {
     const { id } = await participantMeet({ mode: "date_only", timeStart: undefined, timeEnd: undefined });
     open(id);

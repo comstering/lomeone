@@ -46,7 +46,7 @@ export function NameStep({
   if (full) {
     return (
       <>
-        <h2 className="text-h2">가능한 시간을 알려주세요</h2>
+        <h2 data-focus tabIndex={-1} className="text-h2 outline-none">가능한 시간을 알려주세요</h2>
         <Banner role="status">응답 인원(100명)이 다 찼어요</Banner>
         <TextField label="이름" value="" disabled readOnly hint="총무가 응답을 지우면 자리가 다시 생겨요" />
         <BottomBar>
