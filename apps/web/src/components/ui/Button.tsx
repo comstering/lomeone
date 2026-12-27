@@ -22,6 +22,8 @@ export type ButtonProps = React.ComponentProps<"button"> & {
   block?: boolean;
   /** 눌러도 동작하지 않지만 포커스는 그대로 둔다 */
   loading?: boolean;
+  /** 비활성처럼 보이지만 누를 수 있다. 눌렀을 때 이유를 알려 주는 버튼용 */
+  inactive?: boolean;
 };
 
 export function Button({
@@ -29,6 +31,7 @@ export function Button({
   size = "md",
   block,
   loading,
+  inactive,
   disabled,
   type = "button",
   className,
@@ -41,7 +44,7 @@ export function Button({
       {...props}
       type={type}
       disabled={disabled}
-      aria-disabled={loading || undefined}
+      aria-disabled={loading || inactive || undefined}
       aria-busy={loading || undefined}
       // preventDefault: loading 중인 submit 버튼이 폼을 다시 보내지 않게
       onClick={loading ? (e) => e.preventDefault() : onClick}
@@ -52,7 +55,7 @@ export function Button({
         sizes[size],
         block && "w-full",
         loading ? "cursor-progress" : "cursor-pointer",
-        variants[variant],
+        inactive ? "bg-bg-subtle text-text-subtle border-border" : variants[variant],
         className,
       )}
     >

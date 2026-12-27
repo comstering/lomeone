@@ -1,0 +1,157 @@
+"use client";
+
+import { formatDate, parseDate, weekdayIndexOfDays, WEEKDAYS, type Weekday } from "@lomeone/core";
+import { useRef, useState, useSyncExternalStore } from "react";
+
+import { cx } from "@/components/ui/cx";
+
+// C-05. 탭으로 고르고, 누른 채 끌면 지나간 날을 같은 상태로 맞춘다
+export const DOW_KO = ["월", "화", "수", "목", "금", "토", "일"];
+export const MAX_DATES = 31;
+
+const WIDE = "(min-width: 1024px)";
+function subscribeWide(change: () => void) {
+  const query = window.matchMedia?.(WIDE);
+  query?.addEventListener("change", change);
+  return () => query?.removeEventListener("change", change);
+}
+const isWide = () => window.matchMedia?.(WIDE).matches ?? false;
+
+/** 누르거나 끄는 동안의 칸 처리. `set`은 상태를 on으로 맞춘다 */
+function useDragToggle(isOn: (key: string) => boolean, set: (key: string, on: boolean) => void) {
+  const drag = useRef<boolean | null>(null);
+  const pressed = useRef<string | null>(null);
+  const end = () => {
+    drag.current = null;
+  };
+  return {
+    container: {
+      onPointerMove(e: React.PointerEvent) {
+        if (drag.current === null) return;
+        // 터치는 누른 칸에 포인터가 붙어 있어 좌표로 찾는다
+        const key = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-day]")?.dataset.day;
+        if (key && isOn(key) !== drag.current) set(key, drag.current);
+      },
+      onPointerUp: end,
+      onPointerCancel: end,
+      onPointerLeave: end,
+    },
+    day: (key: string, disabled?: boolean) => ({
+      "data-day": disabled ? undefined : key,
+      "aria-disabled": disabled || undefined,
+      "aria-pressed": isOn(key),
+      onPointerDown(e: React.PointerEvent) {
+        if (disabled || e.button !== 0) return;
+        pressed.current = key;
+        drag.current = !isOn(key);
+        set(key, drag.current);
+      },
+      // 키보드·스크린리더는 click만 온다. 포인터로 누른 뒤의 click은 이미 처리했다
+      onClick() {
+        const handled = pressed.current === key;
+        pressed.current = null;
+        if (!handled && !disabled) set(key, !isOn(key));
+      },
+      onKeyDown() {
+        pressed.current = null;
+      },
+    }),
+  };
+}
+
+const dayClass =
+  "relative grid min-w-0 cursor-pointer touch-none place-items-center text-[15px] font-medium select-none aria-pressed:bg-accent aria-pressed:text-accent-fg aria-pressed:font-bold aria-disabled:pointer-events-none aria-disabled:text-text-subtle aria-disabled:opacity-45";
+
+export function Calendar({
+  today,
+  selected,
+  onChange,
+}: {
+  today: string;
+  selected: ReadonlySet<string>;
+  onChange: (date: string, on: boolean) => void;
+}) {
+  const [page, setPage] = useState(0);
+  const wide = useSyncExternalStore(subscribeWide, isWide, () => false);
+  const toggle = useDragToggle((d) => selected.has(d), onChange);
+
+  const now = parseDate(today);
+  const span = wide ? 35 : 14;
+  const first = now + page * 14;
+  const label = (days: number) => {
+    const [, m, d] = formatDate(days).split("-").map(Number);
+    return `${m}월 ${d}일`;
+  };
+
+  const nav = "grid size-11 cursor-pointer place-items-center rounded-pill text-[22px] hover:bg-bg-subtle disabled:cursor-default disabled:opacity-30";
+
+  return (
+    <div className="bg-surface border-border rounded-lg border p-3">
+      <div className="mb-2 flex items-center justify-between">
+        <button type="button" className={nav} aria-label="이전 2주" disabled={page === 0} onClick={() => setPage(page - 1)}>
+          ‹
+        </button>
+        <strong className="text-[15px]">
+          {label(first)} ~ {label(first + span - 1)}
+        </strong>
+        <button type="button" className={nav} aria-label="다음 2주" onClick={() => setPage(page + 1)}>
+          ›
+        </button>
+      </div>
+      <div aria-hidden="true" className="text-text-subtle grid grid-cols-7 gap-1 text-center text-[12px] font-semibold">
+        {DOW_KO.map((d) => (
+          <span key={d} className="py-1">
+            {d}
+          </span>
+        ))}
+      </div>
+      <div role="group" aria-label="후보 날짜" className="grid grid-cols-7 gap-1" {...toggle.container}>
+        {Array.from({ length: weekdayIndexOfDays(first) }, (_, i) => (
+          <span key={`pad${i}`} />
+        ))}
+        {Array.from({ length: span }, (_, i) => {
+          const days = first + i;
+          const date = formatDate(days);
+          return (
+            <button
+              key={date}
+              type="button"
+              className={cx(dayClass, "rounded-pill h-10 not-aria-pressed:hover:bg-bg-subtle")}
+              aria-label={`${label(days)} ${DOW_KO[weekdayIndexOfDays(days)]}요일`}
+              aria-current={days === now ? "date" : undefined}
+              {...toggle.day(date, days < now)}
+            >
+              {Number(date.slice(8))}
+              {days === now && <span aria-hidden="true" className="rounded-pill absolute bottom-[5px] size-1 bg-current" />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function WeekdayToggles({
+  selected,
+  onChange,
+}: {
+  selected: ReadonlySet<Weekday>;
+  onChange: (day: Weekday, on: boolean) => void;
+}) {
+  const toggle = useDragToggle((d) => selected.has(d as Weekday), (d, on) => onChange(d as Weekday, on));
+  return (
+    <div role="group" aria-label="요일" className="grid grid-cols-7 gap-[6px]" {...toggle.container}>
+      {WEEKDAYS.map((day, i) => (
+        <button
+          key={day}
+          type="button"
+          className={cx(dayClass, "border-border-strong rounded-md h-12 border aria-pressed:border-accent")}
+          aria-label={`${DOW_KO[i]}요일`}
+          {...toggle.day(day)}
+        >
+          {DOW_KO[i]}
+        </button>
+      ))}
+    </div>
+  );
+}
