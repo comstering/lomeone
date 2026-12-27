@@ -154,12 +154,12 @@ export function PickStep({
                   onRange={setRange}
                   toolbar={
                     <div className="flex gap-2 max-[359px]:gap-1">
-                      <Button className="px-3! max-[359px]:px-[10px]!" onClick={() => setCells(all ? [] : Array.from({ length: total }, (_, i) => i))}>
+                      <Button className="px-3! max-[359px]:px-2!" onClick={() => setCells(all ? [] : Array.from({ length: total }, (_, i) => i))}>
                         {all ? "전부 지우기" : "전부 가능"}
                       </Button>
                       <Button
                         aria-pressed={showOthers}
-                        className="aria-pressed:bg-accent-subtle aria-pressed:border-accent px-3! max-[359px]:px-[10px]!"
+                        className="aria-pressed:bg-accent-subtle aria-pressed:border-accent px-3! max-[359px]:px-2!"
                         onClick={() => setShowOthers((on) => !on)}
                       >
                         다른 사람 보기
