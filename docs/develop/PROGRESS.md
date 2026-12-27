@@ -95,7 +95,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
-| 2026-12-27 | W-11(`feat/respond-flow`): `/m/[id]` 이름 → 칠하기·날짜 선택 → 제출·수정, 409·404·410·100명 처리. 테스트 core 71·web 82. 목 빌드를 Chrome에서 확인 |
+| 2026-12-27 | W-11(`feat/respond-flow`): `/m/[id]` 이름 → 칠하기·날짜 선택 → 제출·수정, 409·404·410·100명 처리. 테스트 core 71·web 85. 목 빌드를 Chrome에서 확인 |
 | 2026-12-27 | W-10(`feat/create-meet`): `/meet/new` 폼·달력·공유 시트, `core/quick-dates`. 테스트 core 70·web 69 |
 | 2026-12-27 | vite 8.3.3 → 8.3.8 (`fix/vite-advisory`, overrides) |
 | 2026-12-27 | Next 16.4.1 → 16.4.6 (`fix/next-16-4-6`, #30 머지 후 머지) |

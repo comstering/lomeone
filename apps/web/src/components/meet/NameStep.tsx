@@ -1,7 +1,7 @@
 "use client";
 
 // SCR-05 이름 입력
-import { nameKey } from "@lomeone/core";
+import { cleanName, nameKey } from "@lomeone/core";
 
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -21,6 +21,7 @@ export function NameStep({
   others,
   rejected,
   full,
+  notice,
   onShowList,
   onNext,
 }: {
@@ -30,12 +31,14 @@ export function NameStep({
   /** 서버가 name_taken으로 거절한 이름의 비교 키 */
   rejected?: string;
   full: boolean;
+  /** 방금 보내기가 거절된 이유 */
+  notice?: string;
   onShowList: () => void;
   onNext: () => void;
 }) {
   const toast = useToast();
   const key = nameKey(value);
-  const length = [...value.trim()].length;
+  const length = [...cleanName(value)].length;
   const taken = key !== "" && (key === rejected || others.some((r) => nameKey(r.name) === key));
   const problem = taken ? TAKEN : length > MAX_NAME ? `${MAX_NAME}자까지 쓸 수 있어요` : undefined;
   const ready = key !== "" && !problem;
@@ -66,9 +69,10 @@ export function NameStep({
       }}
     >
       <div>
-        <h2 className="text-h2">가능한 시간을 알려주세요</h2>
+        <h2 data-focus tabIndex={-1} className="text-h2 outline-none">가능한 시간을 알려주세요</h2>
         <p className="text-text-muted mt-1">이름만 쓰면 바로 시작해요</p>
       </div>
+      {notice && <Banner tone="error">{notice}</Banner>}
       {others.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-caption text-text-subtle">이미 응답한 사람</span>

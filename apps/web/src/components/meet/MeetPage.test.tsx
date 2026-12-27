@@ -135,6 +135,58 @@ describe("MeetPage 응답 흐름", () => {
     await waitFor(async () => expect(await responsesOf(id)).toHaveLength(1));
   });
 
+  it("meet_full로 거절돼도 자리가 있으면 고른 시간 그대로 다시 보낸다", async () => {
+    const { id } = await participantMeet();
+    open(id);
+    await enterName("지원");
+    await click("전부 가능");
+    server.use(
+      http.put(
+        `${BASE}/meets/:id/responses/:rid`,
+        () => HttpResponse.json({ type: "about:blank", title: "full", status: 409, code: "meet_full" }, { status: 409 }),
+        { once: true },
+      ),
+    );
+    await click("응답 제출");
+    expect((await screen.findByRole("alert")).textContent).toContain("방금은 자리가 없었어요");
+    await enterName("지원");
+    await click("응답 제출");
+    await waitFor(async () => expect((await responsesOf(id))[0]?.availability.yes).toHaveLength(8));
+  });
+
+  it("수정 저장이 실패한 뒤 뒤로 가도 안내와 고친 내용이 남는다", async () => {
+    const { id } = await participantMeet();
+    open(id);
+    await enterName("지원");
+    await click("되는 시간 없이 제출");
+    await click("내 응답 수정");
+    await click("전부 가능");
+    server.use(
+      http.put(
+        `${BASE}/meets/:id/responses/:rid`,
+        () => HttpResponse.json({ type: "about:blank", title: "no", status: 422, code: "validation_failed" }, { status: 422 }),
+        { once: true },
+      ),
+    );
+    await click("수정 저장");
+    expect((await screen.findByRole("alert")).textContent).toContain("확인해 주세요");
+    await click("뒤로");
+    // history.back()은 늦게 끝난다
+    await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("저장하지 못했어요"));
+    await click("이어서 고치기");
+    expect(screen.getByText("선택", { exact: false }).textContent).toBe("선택 4시간");
+  });
+
+  it("칠하기 중 브라우저 뒤로 가기는 이름 단계로 가고, 제목에 포커스를 옮긴다", async () => {
+    const { id } = await participantMeet();
+    open(id);
+    await enterName("지원");
+    expect(document.activeElement?.textContent).toBe("되는 시간을 칠해 주세요");
+    await act(async () => window.history.back());
+    await waitFor(() => expect(screen.getByLabelText("이름")).toBeTruthy());
+    expect(document.activeElement?.textContent).toBe("가능한 시간을 알려주세요");
+  });
+
   it("날짜만 모드는 돼요·애매를 보낸다", async () => {
     const { id } = await participantMeet({ mode: "date_only", timeStart: undefined, timeEnd: undefined });
     open(id);

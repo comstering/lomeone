@@ -12,6 +12,7 @@ import { layoutOf } from "@/data/meet-layout";
 import { BottomBar } from "./BottomBar";
 import { DateChoiceList } from "./DateChoiceList";
 import { gridDays } from "./meet-format";
+import { usePickHistory } from "./pick-history";
 import { SlotGrid } from "./SlotGrid";
 
 /** 고른 칸은 절대 키("날짜|요일:칸")로 들고 있는다: 그 사이 총무가 모임을 고쳐도 다른 칸으로 밀리지 않는다 */
@@ -51,6 +52,8 @@ export function PickStep({
   onSubmit: () => void;
   coach: { coachSeen(): boolean; markCoachSeen(): void };
 }) {
+  const { goBack, leaving } = usePickHistory(onBack);
+
   const dateOnly = meet.mode === "date_only";
   const layout = useMemo(() => layoutOf(meet), [meet]);
   const slotsPerDay = perDay(layout);
@@ -87,8 +90,9 @@ export function PickStep({
   const [nos, setNos] = useState<ReadonlySet<string>>(() => new Set());
   const choose = (date: string, choice: "yes" | "maybe" | "no") => {
     const key = `${date}:0`;
-    const yes = new Set(draft.yes);
-    const maybe = new Set(draft.maybe);
+    // 모임에서 빠진 날짜의 키는 여기서 버려야 "바뀌었어요" 안내가 걷힌다
+    const yes = new Set(toKeys(layout, toCells(layout, draft.yes)));
+    const maybe = new Set(toKeys(layout, toCells(layout, draft.maybe)));
     yes.delete(key);
     maybe.delete(key);
     if (choice === "yes") yes.add(key);
@@ -103,11 +107,11 @@ export function PickStep({
     <>
       <header className="bg-bg border-border sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-[1100px] items-center gap-2 px-2">
-          <button type="button" aria-label="뒤로" onClick={onBack} className="hover:bg-bg-subtle rounded-pill grid size-11 flex-none cursor-pointer place-items-center text-[22px]">
+          <button type="button" aria-label="뒤로" onClick={goBack} className="hover:bg-bg-subtle rounded-pill grid size-11 flex-none cursor-pointer place-items-center text-[22px]">
             ←
           </button>
           <p className="min-w-0 flex-1 truncate text-[16px] font-bold">{meet.title}</p>
-          <button type="button" onClick={onRename} aria-label={`이름 ${draft.name} 수정`} className="hover:bg-bg-subtle rounded-pill min-h-11 max-w-[45%] flex-none cursor-pointer truncate px-3 text-[14px] font-semibold">
+          <button type="button" onClick={leaving(onRename)} aria-label={`이름 ${draft.name} 수정`} className="hover:bg-bg-subtle rounded-pill min-h-11 max-w-[45%] flex-none cursor-pointer truncate px-3 text-[14px] font-semibold">
             {draft.name.trim()} ✎
           </button>
         </div>
@@ -123,7 +127,7 @@ export function PickStep({
         <div className="flex min-w-0 flex-col gap-3">
           <div>
             <div className="flex items-baseline justify-between gap-2">
-              <h1 className="text-h2">{dateOnly ? "되는 날을 골라 주세요" : "되는 시간을 칠해 주세요"}</h1>
+              <h1 data-focus tabIndex={-1} className="text-h2 outline-none">{dateOnly ? "되는 날을 골라 주세요" : "되는 시간을 칠해 주세요"}</h1>
               <p className="text-caption text-text-subtle flex-none" aria-live="polite">
                 {range}
               </p>
@@ -204,7 +208,7 @@ export function PickStep({
                   </>
                 )}
               </p>
-              <Button variant="primary" size="lg" className="flex-1" onClick={onSubmit}>
+              <Button variant="primary" size="lg" className="flex-1" onClick={leaving(onSubmit)}>
                 {!dateOnly && yesCells.length === 0 ? "되는 시간 없이 제출" : editing ? "수정 저장" : "응답 제출"}
               </Button>
             </div>

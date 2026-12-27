@@ -65,10 +65,24 @@ export function MeetPage({ id }: { id: string }) {
     setEditing(true);
     setStep(failure.kind === "name_taken" || failure.kind === "meet_full" ? "name" : "pick");
   }
+  // 단계를 옮겼거나 서버가 되돌렸으면 새 제목으로 포커스를 옮긴다 (처음 열 때는 그대로 둔다)
+  const focusPending = useRef(false);
+  const moveFocus = () => {
+    focusPending.current = true;
+  };
   // 확정·마감·삭제 같은 서버 상태를 바로 읽는다
   useEffect(() => {
-    if (failure) refresh();
+    if (!failure) return;
+    focusPending.current = true;
+    refresh();
   }, [failure, refresh]);
+  useEffect(() => {
+    const title = focusPending.current && document.querySelector<HTMLElement>("main [data-focus]");
+    if (!title) return;
+    focusPending.current = false;
+    title.focus({ preventScroll: true });
+    window.scrollTo?.(0, 0);
+  });
 
   // 전송이 끝났을 때만 알린다 (낙관적 화면은 이미 바뀌어 있다)
   const sending = useRef(false);
@@ -95,19 +109,28 @@ export function MeetPage({ id }: { id: string }) {
   const others = responses.responses.filter((r) => r.id !== identity?.responderId);
   const state = meet.status === "confirmed" ? "confirmed" : meet.status === "closed" ? "closed" : "open";
   const { view } = resolveView({ viewer: meet.viewer, state, hasMyResponse: Boolean(mine) });
-  const full = !mine && (responses.responses.length >= MAX_RESPONSES || failure?.kind === "meet_full");
+  // 거절(meet_full) 뒤에도 다시 읽은 목록만 믿는다: 자리가 나면 바로 다시 보낼 수 있어야 한다
+  const full = !mine && responses.responses.length >= MAX_RESPONSES;
 
   const startEdit = () => {
     const layout = layoutOf(meet);
-    if (mine) {
+    // 저장에 실패한 것이 있으면 고치던 내용을 덮지 않는다
+    if (mine && !failed) {
       setDraft({
         name: mine.name,
         yes: new Set(toKeys(layout, mine.availability.yes)),
         maybe: new Set(toKeys(layout, mine.availability.maybe ?? [])),
       });
     }
-    setStep(mine ? "pick" : "name");
+    setStep(mine && failure?.kind !== "name_taken" ? "pick" : "name");
     setEditing(true);
+    moveFocus();
+  };
+
+  const leave = () => {
+    if (mine) setEditing(false);
+    else setStep("name");
+    moveFocus();
   };
 
   const submit = () => {
@@ -118,6 +141,7 @@ export function MeetPage({ id }: { id: string }) {
       maybe: toCells(layout, draft.maybe),
     });
     setEditing(false);
+    moveFocus();
   };
 
   const form = state === "open" && (view === "join" || editing);
@@ -131,8 +155,11 @@ export function MeetPage({ id }: { id: string }) {
         others={others}
         editing={Boolean(mine)}
         failure={failure}
-        onBack={() => (mine ? setEditing(false) : setStep("name"))}
-        onRename={() => setStep("name")}
+        onBack={leave}
+        onRename={() => {
+          setStep("name");
+          moveFocus();
+        }}
         onSubmit={submit}
         coach={data.storage}
       />
@@ -149,8 +176,12 @@ export function MeetPage({ id }: { id: string }) {
           others={others}
           rejected={failed?.item.kind === "response" && failure?.kind === "name_taken" ? nameKey(failed.item.body.name) : undefined}
           full={full}
+          notice={failure?.kind === "meet_full" && !full ? "방금은 자리가 없었어요. 다시 보내 주세요" : undefined}
           onShowList={() => setListOnly(true)}
-          onNext={() => setStep("pick")}
+          onNext={() => {
+            setStep("pick");
+            moveFocus();
+          }}
         />
       </Frame>
     );
@@ -158,10 +189,15 @@ export function MeetPage({ id }: { id: string }) {
 
   return (
     <Frame>
-      <MeetSummary meet={meet} count={responses.responses.length} />
+      <MeetSummary meet={meet} count={responses.responses.length} focusable />
       {write && write.status === "retrying" && (
         <Banner tone="error" action={<Button size="sm" onClick={() => data.queue.retry()}>다시 보내기</Button>}>
           연결이 불안정해요. 입력한 내용은 그대로 있어요.
+        </Banner>
+      )}
+      {failed && state === "open" && mine && (
+        <Banner tone="error" action={<Button size="sm" onClick={startEdit}>이어서 고치기</Button>}>
+          고친 응답을 저장하지 못했어요
         </Banner>
       )}
       {state === "confirmed" ? (
@@ -208,10 +244,11 @@ function Frame({ children }: { children: React.ReactNode }) {
   );
 }
 
-function MeetSummary({ meet, count }: { meet: Meet; count: number }) {
+/** `focusable`: 이 화면의 첫 제목이면 단계를 옮길 때 포커스를 받는다 */
+function MeetSummary({ meet, count, focusable }: { meet: Meet; count: number; focusable?: boolean }) {
   return (
     <div>
-      <h1 className="text-h1 mb-1 break-words">{meet.title}</h1>
+      <h1 data-focus={focusable || undefined} tabIndex={-1} className="text-h1 mb-1 break-words outline-none">{meet.title}</h1>
       <p className="text-text-muted flex flex-wrap gap-x-3 gap-y-1 text-[14px]">
         <span>{dateSummary(meet)}</span>
         {meet.timeStart && meet.timeEnd && (
