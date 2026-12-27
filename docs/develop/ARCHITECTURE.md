@@ -54,7 +54,7 @@ docs/develop/            프론트 개발 문서 (기획·디자인은 별도 �
 - 에러 모델: 백엔드 에러 코드 → 프론트 `AppError` 유니온으로 한 곳에서 매핑.
 
 ## 5. 클라이언트 저장소 (`apps/web/src/lib/storage`)
-- 키: `lm.adminKeys{meetId→key}`, `lm.responderTokens{meetId→token}`, `lm.myMeets[]`, `lm.outbox`.
+- 키: `lm.adminKeys{meetId→key}`, `lm.responders{meetId→{responderId,token}}`, `lm.myMeets[]`, `lm.outbox`.
 - **모든 접근 try/catch + 메모리 폴백**(카톡 인앱·사파리 프라이빗에서 막힐 수 있음). 저장 실패 시 "이 브라우저에선 저장이 안 돼요. 총무 링크를 복사해 두세요" 안내.
 - `/m/[id]?k=...` 진입 시 키 저장 후 `history.replaceState`로 주소창에서 제거(PRD §6.2). 총무 링크 붙여넣기 열기(R-06-7).
 - 만료 모임은 내 모임 목록에서 상태 배지 처리, 일정 기간 뒤 자동 정리.

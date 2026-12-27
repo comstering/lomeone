@@ -12,10 +12,12 @@
     "measure:inp": "node scripts/measure-inp.mjs"
   },
   "dependencies": {
+    "@lomeone/api": "workspace:*",
     "@lomeone/core": "workspace:*",
     "next": "16.4.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "swr": "^2.5.1"
   },
   "devDependencies": {
     "@lomeone/mocks": "workspace:*",
@@ -28,6 +30,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.1",
     "jsdom": "^29.1.1",
+    "msw": "^3.0.13",
     "playwright": "^1.66.1",
     "tailwindcss": "^4",
     "typescript": "^5",
