@@ -65,13 +65,49 @@ describe("MeetCreateForm", () => {
     setup();
     const first = day(/10월 29일/);
     const second = day(/10월 30일/);
-    document.elementFromPoint = () => second;
+    let target = second;
+    document.elementFromPoint = () => target;
     fireEvent.pointerDown(first, { button: 0 });
     fireEvent.pointerMove(second);
-    fireEvent.pointerUp(second);
+    // 시작 칸으로 돌아와 손을 떼면 브라우저가 click을 보낸다
+    target = first;
+    fireEvent.pointerUp(window);
     fireEvent.click(first);
     expect(first.getAttribute("aria-pressed")).toBe("true");
     expect(second.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("다른 칸에서 끌기를 끝내면 시작 칸의 다음 click은 그대로 처리한다", () => {
+    setup();
+    const first = day(/10월 29일/);
+    document.elementFromPoint = () => day(/10월 30일/);
+    fireEvent.pointerDown(first, { button: 0 });
+    fireEvent.pointerMove(first);
+    fireEvent.pointerUp(window);
+    fireEvent.click(first);
+    expect(first.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("상한에서 끌면 한 번만 알리고, 렌더 전에 겹쳐 와도 31일을 넘지 않는다", () => {
+    setup();
+    const days = () => screen.getAllByRole("button", { name: /\d+월 \d+일 .요일/ });
+    days().forEach((b) => fireEvent.click(b)); // 14
+    fireEvent.click(screen.getByLabelText("다음 2주"));
+    days().forEach((b) => fireEvent.click(b)); // 28
+    fireEvent.click(screen.getByLabelText("다음 2주"));
+    const [a, b, c, d, e] = days();
+    fireEvent.click(a!);
+    fireEvent.click(b!); // 30
+    let target = c!;
+    document.elementFromPoint = () => target;
+    act(() => {
+      fireEvent.pointerDown(c!, { button: 0 });
+      for (const next of [d!, e!]) {
+        target = next;
+        fireEvent.pointerMove(next);
+      }
+    });
+    expect(screen.getByText("31일 선택됨")).toBeTruthy();
   });
 
   it("요일 모드는 날짜만을 끄고 요일을 월→일 순으로 보낸다", async () => {
@@ -145,6 +181,11 @@ describe("NewMeet", () => {
     expect(writeText.mock.calls[0]![0]).toContain(`/m/${mine!.id}?k=${layer.storage.adminKey(mine!.id)}`);
     await act(async () => void fireEvent.click(screen.getByText("링크 복사")));
     expect(writeText.mock.calls[1]![0]).toBe(`${window.location.origin}/m/${mine!.id}`);
+
+    writeText.mockRejectedValueOnce(new Error("denied"));
+    await act(async () => void fireEvent.click(screen.getByText(/^(복사됨 ✓|링크 복사)$/, { selector: "button.bg-accent" })));
+    expect(screen.getByRole("alert").textContent).toContain("길게 눌러");
+    expect((screen.getByLabelText("복사할 주소") as HTMLInputElement).value).toContain(mine!.id);
 
     fireEvent.keyDown(dialog, { key: "Escape" });
     await vi.waitFor(() => expect(document.activeElement?.textContent).toBe("공유하기"));

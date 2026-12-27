@@ -38,8 +38,8 @@ export function ShareSheet({
 
   const copy = async (kind: "link" | "admin", text: string, message: string) => {
     if (!(await copyText(text))) {
+      // 토스트는 아래 주소칸을 가려서 쓰지 않는다
       setManual(text);
-      toast("복사하지 못했어요. 주소를 길게 눌러 복사해 주세요");
       return;
     }
     setManual(undefined);
@@ -74,13 +74,18 @@ export function ShareSheet({
       </div>
 
       {manual && (
-        <input
-          readOnly
-          aria-label="복사할 주소"
-          value={manual}
-          onFocus={(e) => e.target.select()}
-          className="bg-surface border-border-strong rounded-md min-h-[48px] w-full border px-4 text-[16px]"
-        />
+        <div ref={(el) => el?.scrollIntoView?.({ block: "nearest" })} className="flex flex-col gap-2">
+          <p role="alert" className="text-caption text-danger font-medium">
+            복사하지 못했어요. 주소를 길게 눌러 복사해 주세요
+          </p>
+          <input
+            readOnly
+            aria-label="복사할 주소"
+            value={manual}
+            onFocus={(e) => e.target.select()}
+            className="bg-surface border-border-strong rounded-md min-h-[48px] w-full border px-4 text-[16px]"
+          />
+        </div>
       )}
       <Button variant="ghost" block onClick={() => onOpenChange(false)}>
         닫기

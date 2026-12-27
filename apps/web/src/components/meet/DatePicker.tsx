@@ -17,24 +17,40 @@ function subscribeWide(change: () => void) {
 }
 const isWide = () => window.matchMedia?.(WIDE).matches ?? false;
 
-/** 누르거나 끄는 동안의 칸 처리. `set`은 상태를 on으로 맞춘다 */
-function useDragToggle(isOn: (key: string) => boolean, set: (key: string, on: boolean) => void) {
+const dayAt = (x: number, y: number) =>
+  document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-day]")?.dataset.day;
+
+/** 누르거나 끄는 동안의 칸 처리. `set`은 상태를 on으로 맞추고, 받아들이지 않으면 false를 준다 */
+function useDragToggle(isOn: (key: string) => boolean, set: (key: string, on: boolean) => boolean | void) {
   const drag = useRef<boolean | null>(null);
   const pressed = useRef<string | null>(null);
-  const end = () => {
-    drag.current = null;
+
+  // 거절되면 이번 끌기는 끝낸다. 안 그러면 움직일 때마다 같은 안내가 다시 뜬다
+  const apply = (key: string, on: boolean) => {
+    if (set(key, on) === false) drag.current = null;
   };
+
+  // 달력 밖에서 손을 떼는 것도 알아야 해서 window에서 듣는다
+  const listen = () => {
+    const end = (e: PointerEvent) => {
+      drag.current = null;
+      // 누른 칸이 아닌 곳에서 끝나면 click이 오지 않는다. 남겨 두면 다음 click 하나를 삼킨다
+      if (e.type === "pointercancel" || dayAt(e.clientX, e.clientY) !== pressed.current) pressed.current = null;
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    };
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+  };
+
   return {
     container: {
       onPointerMove(e: React.PointerEvent) {
         if (drag.current === null) return;
         // 터치는 누른 칸에 포인터가 붙어 있어 좌표로 찾는다
-        const key = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-day]")?.dataset.day;
-        if (key && isOn(key) !== drag.current) set(key, drag.current);
+        const key = dayAt(e.clientX, e.clientY);
+        if (key && isOn(key) !== drag.current) apply(key, drag.current);
       },
-      onPointerUp: end,
-      onPointerCancel: end,
-      onPointerLeave: end,
     },
     day: (key: string, disabled?: boolean) => ({
       "data-day": disabled ? undefined : key,
@@ -44,7 +60,8 @@ function useDragToggle(isOn: (key: string) => boolean, set: (key: string, on: bo
         if (disabled || e.button !== 0) return;
         pressed.current = key;
         drag.current = !isOn(key);
-        set(key, drag.current);
+        listen();
+        apply(key, drag.current);
       },
       // 키보드·스크린리더는 click만 온다. 포인터로 누른 뒤의 click은 이미 처리했다
       onClick() {
@@ -69,7 +86,7 @@ export function Calendar({
 }: {
   today: string;
   selected: ReadonlySet<string>;
-  onChange: (date: string, on: boolean) => void;
+  onChange: (date: string, on: boolean) => boolean | void;
 }) {
   const [page, setPage] = useState(0);
   const wide = useSyncExternalStore(subscribeWide, isWide, () => false);

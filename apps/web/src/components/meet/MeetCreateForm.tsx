@@ -106,9 +106,11 @@ export function MeetCreateForm({
   const toggleDate = (date: string, on: boolean) => {
     if (on && !dates.has(date) && dates.size >= MAX_DATES) {
       toast(`날짜는 최대 ${MAX_DATES}일까지 고를 수 있어요`);
-      return;
+      return false;
     }
     setDates((prev) => {
+      // 렌더 전에 여러 칸이 한꺼번에 들어오면 위의 검사는 옛 개수를 본다
+      if (on && !prev.has(date) && prev.size >= MAX_DATES) return prev;
       const next = new Set(prev);
       if (on) next.add(date);
       else next.delete(date);
