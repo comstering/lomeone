@@ -120,7 +120,9 @@ describe("MeetPage 응답 흐름", () => {
     expect(await screen.findByText("응답 인원(100명)이 다 찼어요")).toBeTruthy();
     expect((screen.getByLabelText("이름") as HTMLInputElement).disabled).toBe(true);
     await click("결과 보기");
-    expect(screen.getByText("사람99")).toBeTruthy();
+    // 칩은 여섯 명까지, 나머지는 목록 시트에
+    await click("외 94명");
+    expect(screen.getByRole("dialog").textContent).toContain("사람99");
   });
 
   it("보냈는데 그 사이 100명이 차면 안내 제목으로 포커스를 옮긴다", async () => {
@@ -280,6 +282,6 @@ describe("MeetPage 응답 흐름", () => {
     const { meet } = await createMeet(layer);
     open(meet.id, layer);
     expect(await screen.findByRole("button", { name: "공유하기" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "내 응답 남기기" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "나도 응답하기" })).toBeTruthy();
   });
 });

@@ -61,6 +61,18 @@
     border-radius: var(--r-xl);
     padding-top: var(--s-6);
     padding-bottom: var(--s-6);
+    max-height: min(85dvh, calc(100dvh - 144px)); /* 가운데 정렬이라 위 72px = 토스트 자리 */
+  }
+  .ui-sheet-tall {
+    max-height: calc(100dvh - 144px);
+  }
+  @supports not (height: 1dvh) {
+    .ui-sheet {
+      max-height: min(85vh, calc(100vh - 144px));
+    }
+    .ui-sheet-tall {
+      max-height: calc(100vh - 144px);
+    }
   }
   .ui-handle {
     display: none;

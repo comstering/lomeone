@@ -1,6 +1,6 @@
 "use client";
 
-// /m/[id] (PRD §5.3). W-11은 응답 흐름(SCR-05·06·06b)까지. 결과(W-12)·확정과 총무 관리(W-13) 자리는 안내만 둔다.
+// /m/[id] (PRD §5.3). 응답 흐름(SCR-05·06·06b)과 결과(SCR-07). 확정과 총무 관리(W-13) 자리는 안내만 둔다.
 import { nameKey, resolveView, toCells, toKeys } from "@lomeone/core";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -8,15 +8,18 @@ import { useEffect, useRef, useState } from "react";
 
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
+import { cx } from "@/components/ui/cx";
 import { useToast } from "@/components/ui/Toast";
-import type { ApiError, Meet, MeetResponse } from "@/data/api";
+import type { ApiError, Meet } from "@/data/api";
 import { useDataLayer, useMeetData } from "@/data/hooks";
 import { layoutOf } from "@/data/meet-layout";
+import { copyText } from "@/lib/clipboard";
 
+import { BottomBar } from "./BottomBar";
 import { dateSummary, shareRange } from "./meet-format";
 import { NameStep } from "./NameStep";
 import { PickStep, type Draft } from "./PickStep";
+import { ResultView } from "./ResultView";
 import { ShareSheet } from "./ShareSheet";
 
 export const MAX_RESPONSES = 100;
@@ -196,8 +199,8 @@ export function MeetPage({ id }: { id: string }) {
     );
   }
 
-  return (
-    <Frame>
+  const notices = (
+    <>
       <MeetSummary meet={meet} count={responses.responses.length} focusable />
       {write && write.status === "retrying" && (
         <Banner tone="error" action={<Button size="sm" onClick={() => data.queue.retry()}>다시 보내기</Button>}>
@@ -209,44 +212,84 @@ export function MeetPage({ id }: { id: string }) {
           고친 응답을 저장하지 못했어요
         </Banner>
       )}
-      {state === "confirmed" ? (
+      {state === "closed" && <Banner tone="warning">응답이 마감됐어요</Banner>}
+    </>
+  );
+
+  if (state === "confirmed") {
+    return (
+      <Frame>
+        {notices}
         <Section title="시간이 확정된 모임이에요">
           <p className="text-text-muted">응답 수정은 총무에게 요청하세요</p>
         </Section>
-      ) : (
-        <>
-          {state === "closed" && <Banner tone="warning">응답이 마감됐어요</Banner>}
-          <Respondents list={responses.responses} />
-          {view === "admin" && <AdminShare meet={meet} />}
-          {full && listOnly ? (
-            <Button size="lg" block onClick={() => setListOnly(false)}>
-              돌아가기
-            </Button>
+      </Frame>
+    );
+  }
+
+  const share = async () => {
+    const url = `${window.location.origin}/m/${meet.id}`;
+    if (typeof navigator.share === "function") {
+      // 사용자가 공유 창을 닫으면 거절된다. 알릴 것은 없다
+      await navigator.share({ title: `로미원 약속 · ${meet.title}`, url }).catch(() => {});
+      return;
+    }
+    toast((await copyText(url)) ? "링크를 복사했어요" : "복사하지 못했어요. 주소창의 주소를 복사해 주세요");
+  };
+
+  return (
+    <Frame
+      wide
+      right={
+        view !== "admin" && (
+          <button type="button" onClick={() => void share()} className="hover:bg-bg-subtle rounded-pill min-h-11 min-w-11 cursor-pointer px-3 text-[14px] font-semibold">
+            공유
+          </button>
+        )
+      }
+    >
+      <ResultView
+        meet={meet}
+        responses={responses.responses}
+        summary={notices}
+        actions={view === "admin" && <AdminShare meet={meet} />}
+        showCreate={Boolean(mine)}
+        onShare={() => void share()}
+        footer={
+          full && listOnly ? (
+            <BottomBar>
+              <Button size="lg" block onClick={() => setListOnly(false)}>
+                돌아가기
+              </Button>
+            </BottomBar>
           ) : (
             state === "open" && (
-              <Button variant={view === "admin" ? "secondary" : "primary"} size="lg" block onClick={startEdit}>
-                {mine ? "내 응답 수정" : "내 응답 남기기"}
-              </Button>
+              <BottomBar>
+                <Button size="lg" block onClick={startEdit}>
+                  {mine ? "내 응답 수정" : view === "admin" ? "나도 응답하기" : "내 응답 남기기"}
+                </Button>
+              </BottomBar>
             )
-          )}
-        </>
-      )}
+          )
+        }
+      />
     </Frame>
   );
 }
 
 /** 이름 입력·결과 자리의 공통 틀 (SCR-05의 축소 헤더) */
-function Frame({ children }: { children: React.ReactNode }) {
+function Frame({ children, right, wide }: { children: React.ReactNode; right?: React.ReactNode; wide?: boolean }) {
   return (
     <>
       <header className="bg-bg border-border sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-14 max-w-[600px] items-center px-(--gutter)">
+        <div className={cx("mx-auto flex h-14 items-center justify-between px-(--gutter)", wide ? "max-w-[600px] lg:max-w-[1100px]" : "max-w-[600px]")}>
           <Link href="/" className="inline-flex min-h-11 min-w-11 items-center text-[16px] font-bold">
             로미원
           </Link>
+          {right}
         </div>
       </header>
-      <main className="mx-auto flex max-w-[600px] flex-col gap-5 px-(--gutter) pt-6 pb-[calc(var(--bar-h)+56px)] lg:pb-16">
+      <main className={cx("mx-auto flex flex-col gap-5 px-(--gutter) pt-6 pb-[calc(var(--bar-h)+56px)] lg:pb-16", wide ? "max-w-[600px] lg:max-w-[1100px]" : "max-w-[600px]")}>
         {children}
       </main>
     </>
@@ -277,24 +320,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="text-h2">{title}</h2>
       {children}
     </section>
-  );
-}
-
-function Respondents({ list }: { list: MeetResponse[] }) {
-  return (
-    <Section title="응답한 사람">
-      {list.length === 0 ? (
-        <p className="text-text-muted">아직 아무도 응답하지 않았어요</p>
-      ) : (
-        <ul className="flex flex-wrap gap-2">
-          {list.map((r) => (
-            <li key={r.id}>
-              <Chip>{r.name}</Chip>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Section>
   );
 }
 
