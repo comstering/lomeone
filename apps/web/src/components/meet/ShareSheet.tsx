@@ -23,7 +23,7 @@ export function ShareSheet({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  summary: string;
+  summary: React.ReactNode;
   title: string;
   url: string;
   adminUrl: string;
@@ -42,7 +42,7 @@ export function ShareSheet({
 
   const copy = async (kind: "link" | "admin", text: string, message: string) => {
     if (!(await copyText(text))) {
-      // 토스트는 아래 주소칸을 가려서 쓰지 않는다
+      // 토스트 대신 주소칸을 보여 준다
       setManual(text);
       return;
     }

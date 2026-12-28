@@ -16,7 +16,7 @@ import { layoutOf } from "@/data/meet-layout";
 import { copyText } from "@/lib/clipboard";
 
 import { BottomBar } from "./BottomBar";
-import { dateSummary, shareSummary } from "./meet-format";
+import { dateSummary, shareRange } from "./meet-format";
 import { NameStep } from "./NameStep";
 import { PickStep, type Draft } from "./PickStep";
 import { ResultView } from "./ResultView";
@@ -73,6 +73,25 @@ export function MeetPage({ id }: { id: string }) {
   const moveFocus = () => {
     focusPending.current = true;
   };
+  const identity = data.storage.identity(id);
+  const mine = responses?.responses.find((r) => r.id === identity?.responderId);
+  const others = responses?.responses.filter((r) => r.id !== identity?.responderId) ?? [];
+  const state = meet?.status === "confirmed" ? "confirmed" : meet?.status === "closed" ? "closed" : "open";
+  const view = meet && resolveView({ viewer: meet.viewer, state, hasMyResponse: Boolean(mine) }).view;
+  // 거절(meet_full) 뒤에도 다시 읽은 목록만 믿는다: 자리가 나면 바로 다시 보낼 수 있어야 한다
+  const full = !mine && (responses?.responses.length ?? 0) >= MAX_RESPONSES;
+  const form = state === "open" && (view === "join" || editing);
+
+  // 100명이 차거나 자리가 나면 입력 화면이 통째로 바뀐다. 포커스가 사라졌을 때만 새 제목으로 옮긴다
+  const blocked = meet && responses ? form && full : undefined;
+  const wasBlocked = useRef<boolean>(undefined);
+  useEffect(() => {
+    if (blocked === undefined) return;
+    if (wasBlocked.current !== undefined && wasBlocked.current !== blocked && document.activeElement === document.body) {
+      focusPending.current = true;
+    }
+    wasBlocked.current = blocked;
+  }, [blocked]);
   // 확정·마감·삭제 같은 서버 상태를 바로 읽는다
   useEffect(() => {
     if (!failure) return;
@@ -107,14 +126,6 @@ export function MeetPage({ id }: { id: string }) {
     );
   }
 
-  const identity = data.storage.identity(id);
-  const mine = responses.responses.find((r) => r.id === identity?.responderId);
-  const others = responses.responses.filter((r) => r.id !== identity?.responderId);
-  const state = meet.status === "confirmed" ? "confirmed" : meet.status === "closed" ? "closed" : "open";
-  const { view } = resolveView({ viewer: meet.viewer, state, hasMyResponse: Boolean(mine) });
-  // 거절(meet_full) 뒤에도 다시 읽은 목록만 믿는다: 자리가 나면 바로 다시 보낼 수 있어야 한다
-  const full = !mine && responses.responses.length >= MAX_RESPONSES;
-
   const startEdit = () => {
     const layout = layoutOf(meet);
     // 저장에 실패한 것이 있으면 고치던 내용을 덮지 않는다
@@ -146,8 +157,6 @@ export function MeetPage({ id }: { id: string }) {
     setEditing(false);
     moveFocus();
   };
-
-  const form = state === "open" && (view === "join" || editing);
 
   if (form && step === "pick" && !full) {
     return (
@@ -274,7 +283,7 @@ function Frame({ children, right, wide }: { children: React.ReactNode; right?: R
     <>
       <header className="bg-bg border-border sticky top-0 z-20 border-b pt-[env(safe-area-inset-top)]">
         <div className={cx("mx-auto flex h-14 items-center justify-between px-(--gutter)", wide ? "max-w-[600px] lg:max-w-[1100px]" : "max-w-[600px]")}>
-          <Link href="/" className="text-[16px] font-bold">
+          <Link href="/" className="inline-flex min-h-11 min-w-11 items-center text-[16px] font-bold">
             로미원
           </Link>
           {right}
@@ -341,7 +350,13 @@ function AdminShare({ meet }: { meet: Meet }) {
         open={open}
         onOpenChange={setOpen}
         title={meet.title}
-        summary={shareSummary(meet)}
+        summary={
+          // 이름만 말줄임, 날짜 요약은 줄이지 않는다 (DESIGN-SPEC §3-3)
+          <span className="flex min-w-0 gap-1 text-[14px] leading-[20px]">
+            <b className="truncate">{meet.title}</b>
+            <span className="flex-none">· {shareRange(meet)}</span>
+          </span>
+        }
         url={url}
         adminUrl={`${url}?k=${adminKey}`}
         persistent={data.storage.persistent}

@@ -57,7 +57,7 @@ export interface paths {
          *     | 확정 | 이름·마감만 |
          *
          *     값이 지금과 같은 필드는 변경으로 보지 않는다. 지난 날짜(모임 시간대 기준)는 새로 추가할 때만 거절한다.
-         *     마감 범위는 `deadline`이 지금과 다를 때 검사한다. 날짜를 바꿔 그대로 둔 마감이 마지막 후보 날짜를 넘게 되어도
+         *     마감 범위는 `deadline`이 지금과 다를 때 검사한다. 날짜를 바꿔 그대로 둔 마감이 마지막 후보 날짜 23:30을 넘게 되어도
          *     `deadline_out_of_range` (새 마감이나 `null`을 함께 보낸다). 둘 다 아니면 지난 마감이 있어도 검사하지 않는다.
          *     마감을 미래로 바꾸거나 `null`로 해제하면 `closed`에서 `open`으로 돌아간다.
          */
@@ -236,7 +236,7 @@ export interface components {
             timezone: string;
             /**
              * Format: date-time
-             * @description (P1) 응답 마감
+             * @description (P1) 응답 마감. 오프셋 있는 RFC 3339만 받는다. 범위는 지금+1시간 ~ 모임 시간대의 마지막 후보 날짜 23:30 (요일 모드는 지금부터 4주). 벗어나면 422.
              */
             deadline?: string;
             /**
@@ -258,7 +258,7 @@ export interface components {
             timeEnd?: string;
             /**
              * Format: date-time
-             * @description null이면 해제
+             * @description null이면 해제. 형식·범위는 생성과 같다 (범위를 벗어나면 deadline_out_of_range)
              */
             deadline?: string | null;
         };
@@ -292,7 +292,10 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt?: string;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description 날짜 모드는 모임 시간대의 마지막 후보 날짜 다음 날 00:00 + 90일, 요일 모드는 마지막 활동(응답·확정·수정) + 90일. (날짜 모드의 시간대 기준은 기획 확인 전)
+             */
             expiresAt: string;
             layoutRev: number;
             /**

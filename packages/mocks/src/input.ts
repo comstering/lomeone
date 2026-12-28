@@ -80,10 +80,14 @@ export function time(body: Body, field: "timeStart" | "timeEnd"): string | undef
   return v;
 }
 
+const RFC3339 = /^\d{4}-\d{2}-\d{2}[Tt]([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/;
+
+/** 오프셋 있는 RFC 3339만 받고 UTC로 정규화한다 (같은 시각의 다른 표기는 같은 값) */
 export function deadline(body: Body): string | null | undefined {
   const v = nullableString(body, "deadline");
-  if (typeof v === "string" && Number.isNaN(Date.parse(v))) throw invalid("deadline", "시각 형식이 아니에요");
-  return v;
+  if (typeof v !== "string") return v;
+  if (!RFC3339.test(v) || !isDate(v.slice(0, 10))) throw invalid("deadline", "시각 형식이 아니에요");
+  return new Date(v).toISOString();
 }
 
 export function layoutRev(body: Body): number {

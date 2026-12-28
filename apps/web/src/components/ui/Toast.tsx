@@ -54,8 +54,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             className={cx(
-              "ui-toast bg-text text-bg rounded-pill shadow-sheet py-3 pl-[18px] text-[14px] leading-[24px] font-semibold",
-              action ? "pointer-events-auto flex w-max items-center gap-3 pr-2 text-left" : "pr-[18px] text-center",
+              "ui-toast bg-text text-bg rounded-pill shadow-sheet text-[14px] leading-[20px] font-semibold",
+              action ? "pointer-events-auto flex w-max items-center gap-3 p-[6px] pl-[18px] text-left" : "px-[18px] py-3 text-center",
             )}
             onPointerEnter={action && (() => setHovered(true))}
             onPointerLeave={action && (() => setHovered(false))}
@@ -66,7 +66,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {action && (
               <button
                 type="button"
-                className="bg-toast-act-bg text-toast-act-fg text-caption rounded-pill min-h-[32px] cursor-pointer px-[14px] font-bold whitespace-nowrap"
+                className="bg-toast-act-bg text-toast-act-fg text-caption rounded-pill min-h-11 min-w-11 cursor-pointer px-[14px] font-bold whitespace-nowrap"
                 onClick={() => {
                   setToast(null);
                   action.onClick();

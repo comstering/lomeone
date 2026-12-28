@@ -11,7 +11,7 @@ const variants = {
 
 // sm은 배너 안 버튼(시안 `.banner .btn`)
 const sizes = {
-  sm: "min-h-[32px] rounded-md px-3 text-[13px] leading-[18px]",
+  sm: "min-h-[44px] rounded-md px-3 text-[13px] leading-[18px]",
   md: "min-h-[44px] rounded-md px-4 text-[15px] leading-[22px]",
   lg: "min-h-[52px] rounded-lg px-4 text-[16px] leading-[22px]",
 };

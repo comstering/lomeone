@@ -61,6 +61,16 @@ describe("MeetCreateForm", () => {
     expect(screen.getByRole("status").textContent).toBe("날짜를 하나 이상 골라 주세요");
   });
 
+  it("고른 것이 없으면 선택 요약 자리에 안내를 보이고, 고르면 수로 바뀐다", () => {
+    setup();
+    expect(screen.getByText("날짜를 하나 이상 골라 주세요")).toBeTruthy();
+    fireEvent.click(day(/10월 29일/));
+    expect(screen.queryByText("날짜를 하나 이상 골라 주세요")).toBeNull();
+    expect(screen.getByText("1일 선택됨")).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "요일로" }));
+    expect(screen.getByText("요일을 하나 이상 골라 주세요")).toBeTruthy();
+  });
+
   it("지난 날짜는 고를 수 없다", () => {
     setup();
     fireEvent.click(day(/10월 28일/));

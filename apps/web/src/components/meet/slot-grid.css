@@ -3,7 +3,7 @@
   --sg-axis-w: 44px;
   --sg-col-w: 56px;
   --sg-row-h: 32px;
-  --sg-head-h: 44px;
+  --sg-head-h: 45px; /* 버튼 44 + 아래 선 1 */
   --sg-stripe: rgba(255, 255, 255, 0.28); /* §2-2 전원 칸 줄무늬 */
   position: relative;
   user-select: none;

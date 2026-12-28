@@ -42,7 +42,7 @@ function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="bg-bg-subtle border-border rounded-md grid auto-cols-fr grid-flow-col gap-1 border p-1">
+    <div role="radiogroup" aria-label={label} className="bg-bg-subtle border-border rounded-md grid auto-cols-fr grid-flow-col gap-[2px] border p-[2px]">
       {options.map((option) => (
         <label key={option.value} className={cx("cursor-pointer", option.disabled && "cursor-not-allowed opacity-50")}>
           <input
@@ -53,7 +53,7 @@ function Segmented<T extends string>({
             disabled={option.disabled}
             onChange={() => onChange(option.value)}
           />
-          <span className="text-text-muted peer-checked:bg-surface peer-checked:text-text peer-checked:shadow-card peer-focus-visible:outline-focus-ring grid min-h-[40px] place-items-center rounded-[9px] text-[15px] font-semibold peer-focus-visible:outline-2">
+          <span className="text-text-muted peer-checked:bg-surface peer-checked:text-text peer-checked:shadow-card peer-focus-visible:outline-focus-ring grid min-h-11 place-items-center rounded-[9px] text-[15px] font-semibold peer-focus-visible:outline-2">
             {option.label}
           </span>
         </label>
@@ -94,14 +94,15 @@ export function MeetCreateForm({
   const allDay = !dow && mode === "date_only";
   const titleLength = [...title].length;
 
-  const reason =
-    (dow ? weekdays.size : dates.size) === 0
-      ? "날짜를 하나 이상 골라 주세요"
-      : !allDay && to <= from
-        ? "끝나는 시간은 시작 시간보다 늦어야 해요"
-        : titleLength > TITLE_MAX
-          ? `모임 이름은 ${TITLE_MAX}자까지예요`
-          : null;
+  const missing = (dow ? weekdays.size : dates.size) === 0;
+  const pickOne = dow ? "요일을 하나 이상 골라 주세요" : "날짜를 하나 이상 골라 주세요";
+  const reason = missing
+    ? pickOne
+    : !allDay && to <= from
+      ? "끝나는 시간은 시작 시간보다 늦어야 해요"
+      : titleLength > TITLE_MAX
+        ? `모임 이름은 ${TITLE_MAX}자까지예요`
+        : null;
 
   const toggleDate = (date: string, on: boolean) => {
     if (on && !dates.has(date) && dates.size >= MAX_DATES) {
@@ -158,9 +159,12 @@ export function MeetCreateForm({
     }
   };
 
-  const summary = dow
-    ? weekdays.size > 0 && `매주 ${WEEKDAYS.flatMap((d, i) => (weekdays.has(d) ? [DOW_KO[i]] : [])).join("·")}`
-    : dates.size > 0 && `${dates.size}일 선택됨`;
+  // 고른 것이 없을 때의 안내도 같은 자리에 둔다 (DESIGN-SPEC §3-1)
+  const summary = missing
+    ? pickOne
+    : dow
+      ? `매주 ${WEEKDAYS.flatMap((d, i) => (weekdays.has(d) ? [DOW_KO[i]] : [])).join("·")}`
+      : `${dates.size}일 선택됨`;
 
   const select = (label: string, value: string, options: string[], onChange: (v: string) => void) => (
     <select
@@ -176,7 +180,7 @@ export function MeetCreateForm({
   );
 
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-6">
+    <form noValidate onSubmit={submit} className="flex flex-col gap-3 lg:gap-6">
       <TextField
         label="모임 이름"
         name="title"
@@ -184,7 +188,6 @@ export function MeetCreateForm({
         placeholder={DEFAULT_TITLE}
         autoComplete="off"
         spellCheck={false}
-        hint={`비워 두면 “${DEFAULT_TITLE}”으로 만들어져요`}
         counter={titleLength >= 30 ? { count: titleLength, max: TITLE_MAX } : undefined}
         error={titleLength > TITLE_MAX ? `모임 이름은 ${TITLE_MAX}자까지예요` : undefined}
         onChange={(e) => setTitle(e.target.value)}
@@ -202,43 +205,49 @@ export function MeetCreateForm({
         ]}
       />
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-label">언제 중에 고를까요?</h2>
-        <Segmented
-          name="by"
-          label="날짜 방식"
-          value={by}
-          onChange={(value) => {
-            setBy(value);
-            if (value === "weekday") setMode("datetime");
-          }}
-          options={[
-            { value: "date", label: "날짜로" },
-            { value: "weekday", label: "요일로" },
-          ]}
-        />
+      <section className="flex flex-col gap-2 lg:gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-label">언제 중에 고를까요?</h2>
+          <div className="w-[168px] flex-none">
+            <Segmented
+              name="by"
+              label="날짜 방식"
+              value={by}
+              onChange={(value) => {
+                setBy(value);
+                if (value === "weekday") setMode("datetime");
+              }}
+              options={[
+                { value: "date", label: "날짜로" },
+                { value: "weekday", label: "요일로" },
+              ]}
+            />
+          </div>
+        </div>
         {dow ? (
-          <WeekdayToggles selected={weekdays} onChange={toggleWeekday} />
+          <>
+            <WeekdayToggles selected={weekdays} onChange={toggleWeekday} />
+            <p aria-live="polite" className="text-text-muted text-[14px] leading-[20px] font-semibold">
+              {summary}
+            </p>
+          </>
         ) : (
           <>
+            <Calendar today={today} selected={dates} onChange={toggleDate} summary={summary} />
             <div role="group" aria-label="빠른 날짜 선택" className="flex flex-wrap gap-2">
               {QUICK.map(([pick, label]) => (
                 <button
                   key={pick}
                   type="button"
-                  className="border-border-strong bg-surface rounded-pill hover:bg-bg-subtle min-h-[36px] cursor-pointer border px-[14px] text-[14px] font-semibold"
+                  className="border-border-strong bg-surface rounded-pill hover:bg-bg-subtle min-h-11 cursor-pointer border px-[14px] text-[14px] leading-[20px] font-semibold whitespace-nowrap"
                   onClick={() => pickQuick(pick)}
                 >
                   {label}
                 </button>
               ))}
             </div>
-            <Calendar today={today} selected={dates} onChange={toggleDate} />
           </>
         )}
-        <p aria-live="polite" className="text-text-muted -mt-2 text-[14px] font-semibold empty:hidden">
-          {summary || ""}
-        </p>
       </section>
 
       {!allDay && (
@@ -273,8 +282,7 @@ export function MeetCreateForm({
 
       {/* C-31: 모바일은 하단 고정, ≥1024px는 흐름 안 */}
       <div className="bg-surface border-border fixed inset-x-0 bottom-0 z-30 border-t px-4 pt-[10px] pb-[calc(10px+env(safe-area-inset-bottom))] lg:static lg:border-0 lg:bg-transparent lg:p-0">
-        <div className="mx-auto flex max-w-[560px] flex-col items-center gap-1">
-          {reason && <p className="text-text-subtle text-[12px]">{reason}</p>}
+        <div className="mx-auto max-w-[560px]">
           <Button type="submit" variant="primary" size="lg" block loading={sending} inactive={Boolean(reason)}>
             {sending ? "만드는 중" : "링크 만들기"}
           </Button>

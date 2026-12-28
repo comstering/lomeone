@@ -125,6 +125,26 @@ describe("MeetPage 응답 흐름", () => {
     expect(screen.getByRole("dialog").textContent).toContain("사람99");
   });
 
+  it("보냈는데 그 사이 100명이 차면 안내 제목으로 포커스를 옮긴다", async () => {
+    const { id } = await participantMeet();
+    open(id);
+    await enterName("지원");
+    await click("전부 가능");
+    for (let i = 0; i < 100; i++) await respond(id, `사람${i}`);
+    await click("응답 제출");
+
+    expect(await screen.findByText("응답 인원(100명)이 다 찼어요")).toBeTruthy();
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("가능한 시간을 알려주세요"));
+  });
+
+  it("처음 열 때 100명이 차 있으면 포커스를 옮기지 않는다", async () => {
+    const { id } = await participantMeet();
+    for (let i = 0; i < 100; i++) await respond(id, `사람${i}`);
+    open(id);
+    expect(await screen.findByText("응답 인원(100명)이 다 찼어요")).toBeTruthy();
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("연결이 끊기면 입력을 남기고 다시 보낼 수 있다", async () => {
     const { id } = await participantMeet();
     open(id);

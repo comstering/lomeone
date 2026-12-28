@@ -1,5 +1,5 @@
 // 모임 페이지의 날짜·시간 문구 (C-23)
-import { parseDate, weekdayOf, type Layout, type Weekday } from "@lomeone/core";
+import { parseDate, weekdayOf, WEEKDAYS, type Layout, type Weekday } from "@lomeone/core";
 
 import type { Meet } from "@/data/api";
 
@@ -42,8 +42,21 @@ export function dateSummary(meet: Meet): string {
   return `${start} ~ ${end}`;
 }
 
-/** 공유 시트의 한 줄 */
-export function shareSummary(meet: Meet): string {
-  const count = meet.mode === "weekday" ? `요일 ${meet.weekdays?.length ?? 0}개 선택` : `${meet.dates?.length ?? 0}일 선택`;
-  return `${meet.title} · ${count}`;
+/** 공유 시트의 날짜 요약 (DESIGN-SPEC §3-3): "10/29" · "10/29~10/31" · "10/29~11/8 중 4일" · "매주 화·목" */
+export function shareRange(meet: Meet): string {
+  if (meet.mode === "weekday") {
+    const picked = new Set(meet.weekdays);
+    return `매주 ${WEEKDAYS.filter((d) => picked.has(d)).map((d) => DOW[d]).join("·")}`;
+  }
+  const dates = [...(meet.dates ?? [])].sort((a, b) => parseDate(a) - parseDate(b));
+  if (dates.length === 0) return "";
+  const md = (date: string) => {
+    const { month, day } = parts(date);
+    return `${month}/${day}`;
+  };
+  const first = dates[0]!;
+  const last = dates.at(-1)!;
+  if (dates.length === 1) return md(first);
+  const gaps = parseDate(last) - parseDate(first) + 1 !== dates.length;
+  return `${md(first)}~${md(last)}${gaps ? ` 중 ${dates.length}일` : ""}`;
 }
