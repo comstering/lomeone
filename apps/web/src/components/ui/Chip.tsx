@@ -15,7 +15,8 @@ export function Chip({ children, className }: { children: React.ReactNode; class
   );
 }
 
-export type ToggleChipProps = React.ComponentProps<"button"> & { pressed: boolean };
+/** `pressed`를 주지 않으면 토글이 아닌 칩 버튼 */
+export type ToggleChipProps = React.ComponentProps<"button"> & { pressed?: boolean };
 
 export function ToggleChip({ pressed, className, children, ...props }: ToggleChipProps) {
   return (

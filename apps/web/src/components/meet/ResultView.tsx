@@ -11,7 +11,7 @@ import {
   toCell,
 } from "@lomeone/core";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -63,7 +63,10 @@ export function ResultView({
   const names = (ids: readonly string[]) => ids.map((id) => nameOf.get(id) ?? "");
 
   const [minSlots, setMinSlots] = useState(2);
-  const [range, setRange] = useState<{ key: string; cells: ReadonlySet<number>; reveal: { cell: number } }>();
+  // 큰 모임에서 칩의 눌림이 먼저 그려지게 추천 계산은 미룬다
+  const shownSlots = useDeferredValue(minSlots);
+  // 고른 카드의 키만 둔다. 칸은 지금 추천에서 다시 구해, 데이터가 바뀌어도 엉뚱한 칸이 남지 않는다
+  const [range, setRange] = useState<{ key: string; reveal: { cell: number } }>();
   const [person, setPerson] = useState<string>();
 
   const heat = useMemo(() => buildHeatmap(grid, responses), [grid, responses]);
@@ -85,8 +88,8 @@ export function ResultView({
   }, [picked, heat]);
 
   const times = useMemo(
-    () => (dateOnly ? undefined : recommendWithFallback(grid, responses, minSlots)),
-    [dateOnly, grid, responses, minSlots],
+    () => (dateOnly ? undefined : recommendWithFallback(grid, responses, shownSlots)),
+    [dateOnly, grid, responses, shownSlots],
   );
   const scores = useMemo(() => (dateOnly ? scoreDates(grid.dayCount, responses) : []), [dateOnly, grid, responses]);
   const bestDates = useMemo(
@@ -104,7 +107,7 @@ export function ResultView({
         missing: d.noIds.length === 0 ? undefined : d.noIds.length > 2 ? `안 돼요 ${d.noIds.length}명` : `${nameList(names(d.noIds))} 안 돼요`,
       }))
     : times!.candidates.map((c) => ({
-        key: `${c.dateIndex}:${c.startSlot}:${c.endSlot}`,
+        key: rangeKey(layout, c),
         rank: c.rank,
         when: rangeLabel(days[c.dateIndex]!, startMinutes(layout), c.startSlot, c.endSlot),
         count: `${c.count}/${total}명`,
@@ -115,20 +118,28 @@ export function ResultView({
   // 처음에는 1위 구간이 보이게 스크롤한다. 뒤에 순위가 바뀌어도 움직이지 않는다
   const [initialSlot] = useState(() => times?.candidates[0]?.startSlot);
 
+  const outline = useMemo(() => {
+    const c = times?.candidates.find((item) => rangeKey(layout, item) === range?.key);
+    if (!c) return undefined;
+    return new Set(
+      Array.from({ length: c.endSlot - c.startSlot }, (_, i) => toCell(c.dateIndex, c.startSlot + i, slotsPerDay)),
+    );
+  }, [times, range, layout, slotsPerDay]);
+
   const selectRange = (key: string) => {
     setPerson(undefined);
-    if (range?.key === key) {
+    const c = times?.candidates.find((item) => rangeKey(layout, item) === key);
+    if (!c || range?.key === key) {
       setRange(undefined);
       return;
     }
-    const [day, from, to] = key.split(":").map(Number) as [number, number, number];
-    const picked = Array.from({ length: to - from }, (_, i) => toCell(day, from + i, slotsPerDay));
-    setRange({ key, cells: new Set(picked), reveal: { cell: picked[0]! } });
+    setRange({ key, reveal: { cell: toCell(c.dateIndex, c.startSlot, slotsPerDay) } });
   };
 
   const single = total === 1;
-  const everyone = items.some((item) => item.allAvailable);
-  const fellBack = times?.fellBack ? FILTERS.find((f) => f.slots === minSlots)?.text : undefined;
+  // 최소 길이보다 짧아도 전원이 되는 칸이 있으면 "없어요"라고 하지 않는다
+  const everyone = dateOnly ? items.some((item) => item.allAvailable) : heat.cells.some((c) => c.all);
+  const fellBack = times?.fellBack ? FILTERS.find((f) => f.slots === shownSlots)?.text : undefined;
 
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-8">
@@ -211,7 +222,7 @@ export function ResultView({
                 cells={cells}
                 total={total}
                 dim={dim}
-                outline={range?.cells}
+                outline={outline}
                 reveal={range?.reveal}
               />
             </>
@@ -242,6 +253,15 @@ export function ResultView({
 
 function startMinutes(layout: ReturnType<typeof layoutOf>): number {
   return layout.time ? parseTime(layout.time.start) : 0;
+}
+
+/** 날짜와 시각으로 만든 키. 날짜가 추가되거나 시간 범위가 넓어져 번호가 밀려도 같은 구간을 가리킨다 */
+function rangeKey(
+  layout: ReturnType<typeof layoutOf>,
+  c: { dateIndex: number; startSlot: number; endSlot: number },
+): string {
+  const start = startMinutes(layout);
+  return `${layout.days[c.dateIndex]}/${start + c.startSlot * 30}-${start + c.endSlot * 30}`;
 }
 
 function Legend({ total }: { total: number }) {

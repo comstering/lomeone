@@ -37,7 +37,7 @@ export function ResponderChips({
         ),
       )}
       {list.length > shown.length && (
-        <ToggleChip pressed={false} aria-pressed={undefined} onClick={() => setOpen(true)}>
+        <ToggleChip aria-haspopup="dialog" onClick={() => setOpen(true)}>
           외 {list.length - shown.length}명
         </ToggleChip>
       )}

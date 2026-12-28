@@ -7,7 +7,7 @@ import { ResultView } from "./ResultView";
 
 afterEach(cleanup);
 
-// 10/29(수)·10/30(목), 19:00~21:00 = 하루 4칸
+// 10/28(수)·10/29(목), 19:00~21:00 = 하루 4칸
 const timeMeet = {
   mode: "datetime",
   dates: ["2026-10-28", "2026-10-29"],
@@ -25,8 +25,9 @@ const person = (name: string, yes: number[], maybe: number[] = []): MeetResponse
 
 function show(responses: MeetResponse[], meet: Meet = timeMeet) {
   const onShare = vi.fn();
-  render(<ResultView meet={meet} responses={responses} summary={null} showCreate onShare={onShare} />);
-  return { onShare };
+  const view = (m: Meet) => <ResultView meet={m} responses={responses} summary={null} showCreate onShare={onShare} />;
+  const { rerender } = render(view(meet));
+  return { onShare, change: (next: Meet) => rerender(view(next)) };
 }
 
 const cards = () => within(screen.getByRole("list", { name: "추천" })).getAllByRole("listitem");
@@ -46,6 +47,23 @@ describe("ResultView (SCR-07)", () => {
     show([person("지원", [0, 1]), person("민수", [0, 1]), person("서연", [4, 5])]);
     expect(screen.getByText("모두 되는 시간은 없어요. 가장 많이 되는 시간이에요")).toBeTruthy();
     expect(cards()[0]!.textContent).toContain("서연 빠짐");
+  });
+
+  it("최소 길이보다 짧게라도 전원이 되는 칸이 있으면 없다고 하지 않는다", () => {
+    show([person("지원", [0, 1, 2, 3, 4]), person("민수", [0, 1, 2, 3, 4]), person("서연", [4])]);
+    expect(cards()[0]!.textContent).toContain("2/3명");
+    expect(screen.queryByText(/모두 되는 시간은 없어요/)).toBeNull();
+  });
+
+  it("고른 뒤 앞에 날짜가 추가돼도 강조는 같은 날짜에 남는다", async () => {
+    // 데이터가 바뀌면 서버가 칸 번호도 새 배치로 다시 준다
+    const responses = [person("지원", [0, 1]), person("민수", [0, 1])];
+    const { change } = show(responses);
+    await act(async () => void fireEvent.click(within(cards()[0]!).getByRole("button")));
+    for (const r of responses) r.availability.yes = [4, 5];
+    change({ ...timeMeet, dates: ["2026-10-27", "2026-10-28", "2026-10-29"] });
+    expect(cell(/10월 28일 .*오후 7시, /).dataset.hl).toBe("true");
+    expect(cell(/10월 27일 .*오후 7시, /).dataset.hl).toBeUndefined();
   });
 
   it("1시간 겹침이 없으면 30분으로 낮추고 알린다", () => {
@@ -75,6 +93,9 @@ describe("ResultView (SCR-07)", () => {
 
   it("목록 시트에서 여섯 명 밖의 사람을 고르면 칩으로도 보인다", async () => {
     show(Array.from({ length: 8 }, (_, i) => person(`p${i}`, [i % 4])));
+    const more = screen.getByRole("button", { name: "외 2명" });
+    expect(more.getAttribute("aria-pressed")).toBeNull();
+    expect(more.getAttribute("aria-haspopup")).toBe("dialog");
     await click("외 2명");
     await click(/^p7/);
     expect(screen.getByRole("button", { name: "p7" }).getAttribute("aria-pressed")).toBe("true");
