@@ -119,6 +119,13 @@ describe("ResultView (SCR-07)", () => {
     expect(screen.queryByRole("grid")).toBeNull();
   });
 
+  it("날짜별 막대는 최고 점수인 날을 모두 강조한다", () => {
+    const meet = { mode: "date_only", dates: ["2026-11-07", "2026-11-08", "2026-11-09"] } as Meet;
+    show([person("지원", [0, 1]), person("민수", [0, 1], [2])], meet);
+    const bars = within(screen.getByRole("list", { name: "날짜별 응답" })).getAllByRole("listitem");
+    expect(bars.map((b) => b.dataset.top)).toEqual(["true", "true", undefined]);
+  });
+
   it("요일 모드는 '매주'로 쓴다", () => {
     const meet = { mode: "weekday", weekdays: ["wed"], timeStart: "19:00", timeEnd: "21:00" } as Meet;
     show([person("지원", [0, 1]), person("민수", [0, 1])], meet);

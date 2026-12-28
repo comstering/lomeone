@@ -209,7 +209,7 @@ export function ResultView({
         <section className="flex min-w-0 flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <h2 className="text-h2">전체 보기</h2>
           {dateOnly ? (
-            <DateBars dates={layout.days} scores={scores} total={total} top={bestDates[0]?.dateIndex} />
+            <DateBars dates={layout.days} scores={scores} total={total} />
           ) : (
             <>
               <Legend total={total} />

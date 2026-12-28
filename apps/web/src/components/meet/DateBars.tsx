@@ -11,24 +11,24 @@ export function DateBars({
   dates,
   scores,
   total,
-  top,
 }: {
   dates: readonly string[];
   scores: readonly DateScore[];
   total: number;
-  /** 1위 날짜의 번호 */
-  top?: number;
 }) {
   const width = (count: number) => ({ width: `${total ? (count / total) * 100 : 0}%` });
+  // 최고 점수인 날은 모두 강조한다 (PRD R-04-2). 되는 날이 하나도 없으면 강조하지 않는다
+  const best = Math.max(0, ...scores.map((s) => s.score));
   return (
     <div>
       <ul aria-label="날짜별 응답" className="flex flex-col gap-1">
         {scores.map((score) => (
           <li
             key={score.dateIndex}
+            data-top={best > 0 && score.score === best ? true : undefined}
             className={cx(
               "border-border grid grid-cols-[96px_1fr] items-center gap-x-[10px] gap-y-[2px] border-b py-2",
-              score.dateIndex === top && "bg-accent-subtle rounded-sm -mx-2 border-transparent px-2",
+              best > 0 && score.score === best && "bg-accent-subtle rounded-sm -mx-2 border-transparent px-2",
             )}
           >
             <span className="row-span-2 text-[14px] font-bold">{longDate(dates[score.dateIndex]!)}</span>
