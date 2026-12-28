@@ -70,7 +70,7 @@
 - 카톡 미리보기 캐시/썸네일, 색각 실사용자 확인, 캘린더 앱 AC-05-2 (출시 전 수동 체크리스트)
 - 번들 예산 CI 검사
 - 폴링의 조건부 요청을 브라우저 캐시에 맡기는 것(DEV-21)은 목으로 확인할 수 없다(서비스 워커가 HTTP 캐시 앞에서 받아 `If-None-Match`가 붙지 않는다). 실제 서버나 로컬 HTTP 서버가 필요
-- **W-5**: 실제 백엔드와의 대조(아직 구현 중). 목은 rate limit(429)·CORS를 흉내 내지 않는다. 마감 상한의 시간대 계산은 날짜 단위 근사. `date_only` 확정의 `previous`에는 시간이 없다(계약 `previous`가 cells만)
+- **W-5**: 실제 백엔드와의 대조(아직 구현 중). 목은 rate limit(429)·CORS를 흉내 내지 않는다. `date_only` 확정의 `previous`에는 시간이 없다(계약 `previous`가 cells만)
 - **W-8**: 화면이 없어 브라우저에서는 돌려 보지 않았다(jsdom + msw node 테스트만). 여러 탭을 열면 `lm.outbox`를 마지막 탭이 덮어쓴다. 실제 백엔드·CORS 연동 전
 - **의존성 권고**: 개발 의존성의 `cross-spawn`·`zod`·`minimatch`, `semver` moderate 2건 처리는 결정 대기
 
