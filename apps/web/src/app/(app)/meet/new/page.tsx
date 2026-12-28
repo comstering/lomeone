@@ -18,7 +18,7 @@ export default function NewMeetPage() {
           <h1 className="text-[16px] font-bold">약속 만들기</h1>
         </div>
       </header>
-      <main className="mx-auto max-w-[560px] px-(--gutter) pt-6 pb-[calc(var(--bar-h)+40px)] lg:pb-16">
+      <main className="mx-auto max-w-[560px] px-(--gutter) pt-2 lg:pt-6 pb-[calc(var(--bar-h)+40px)] lg:pb-16">
         <NewMeet />
       </main>
     </>

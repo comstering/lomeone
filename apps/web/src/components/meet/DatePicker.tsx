@@ -77,16 +77,22 @@ function useDragToggle(isOn: (key: string) => boolean, set: (key: string, on: bo
 }
 
 const dayClass =
-  "relative grid min-w-0 cursor-pointer touch-none place-items-center text-[15px] font-medium select-none aria-pressed:bg-accent aria-pressed:text-accent-fg aria-pressed:font-bold aria-disabled:pointer-events-none aria-disabled:text-text-subtle aria-disabled:opacity-45";
+  "relative grid min-w-0 cursor-pointer touch-none place-items-center text-[15px] font-medium select-none aria-pressed:text-accent-fg aria-pressed:font-bold aria-disabled:pointer-events-none aria-disabled:text-text-subtle aria-disabled:opacity-45";
+// 탭 영역은 칸 전체, 보이는 동그라미(40px)는 ::before
+const circle =
+  "isolate before:absolute before:inset-y-[2px] before:left-1/2 before:-z-10 before:w-10 before:max-w-full before:-translate-x-1/2 before:rounded-pill aria-pressed:before:bg-accent not-aria-pressed:hover:before:bg-bg-subtle";
 
 export function Calendar({
   today,
   selected,
   onChange,
+  summary,
 }: {
   today: string;
   selected: ReadonlySet<string>;
   onChange: (date: string, on: boolean) => boolean | void;
+  /** 달력 머리 둘째 줄: 고른 수 또는 안내 */
+  summary: string;
 }) {
   const [page, setPage] = useState(0);
   const wide = useSyncExternalStore(subscribeWide, isWide, () => false);
@@ -103,26 +109,31 @@ export function Calendar({
   const nav = "grid size-11 cursor-pointer place-items-center rounded-pill text-[22px] hover:bg-bg-subtle disabled:cursor-default disabled:opacity-30";
 
   return (
-    <div className="bg-surface border-border rounded-lg border p-3">
-      <div className="mb-2 flex items-center justify-between">
+    <div className="lg:bg-surface lg:border-border lg:rounded-lg lg:border lg:p-3">
+      <div className="flex items-center justify-between">
         <button type="button" className={nav} aria-label="이전 2주" disabled={page === 0} onClick={() => setPage(page - 1)}>
           ‹
         </button>
-        <strong className="text-[15px]">
-          {label(first)} ~ {label(first + span - 1)}
-        </strong>
+        <div className="flex min-w-0 flex-col items-center text-center">
+          <strong className="text-[15px] leading-[22px]">
+            {label(first)} ~ {label(first + span - 1)}
+          </strong>
+          <span aria-live="polite" className="text-text-muted text-[14px] leading-[20px] font-semibold">
+            {summary}
+          </span>
+        </div>
         <button type="button" className={nav} aria-label="다음 2주" onClick={() => setPage(page + 1)}>
           ›
         </button>
       </div>
-      <div aria-hidden="true" className="text-text-subtle grid grid-cols-7 gap-1 text-center text-[12px] font-semibold">
+      <div aria-hidden="true" className="text-text-subtle grid grid-cols-7 text-center text-[12px] leading-[16px] font-semibold">
         {DOW_KO.map((d) => (
-          <span key={d} className="py-1">
+          <span key={d} className="py-[2px]">
             {d}
           </span>
         ))}
       </div>
-      <div role="group" aria-label="후보 날짜" className="grid grid-cols-7 gap-1" {...toggle.container}>
+      <div role="group" aria-label="후보 날짜" className="grid grid-cols-7 lg:gap-y-1" {...toggle.container}>
         {Array.from({ length: weekdayIndexOfDays(first) }, (_, i) => (
           <span key={`pad${i}`} />
         ))}
@@ -133,7 +144,7 @@ export function Calendar({
             <button
               key={date}
               type="button"
-              className={cx(dayClass, "rounded-pill h-10 not-aria-pressed:hover:bg-bg-subtle")}
+              className={cx(dayClass, circle, "rounded-pill h-11")}
               aria-label={`${label(days)} ${DOW_KO[weekdayIndexOfDays(days)]}요일`}
               aria-current={days === now ? "date" : undefined}
               {...toggle.day(date, days < now)}
@@ -157,12 +168,12 @@ export function WeekdayToggles({
 }) {
   const toggle = useDragToggle((d) => selected.has(d as Weekday), (d, on) => onChange(d as Weekday, on));
   return (
-    <div role="group" aria-label="요일" className="grid grid-cols-7 gap-[6px]" {...toggle.container}>
+    <div role="group" aria-label="요일" className="grid grid-cols-7 gap-[3px]" {...toggle.container}>
       {WEEKDAYS.map((day, i) => (
         <button
           key={day}
           type="button"
-          className={cx(dayClass, "border-border-strong rounded-md h-12 border aria-pressed:border-accent")}
+          className={cx(dayClass, "border-border-strong rounded-md h-12 border aria-pressed:border-accent aria-pressed:bg-accent")}
           aria-label={`${DOW_KO[i]}요일`}
           {...toggle.day(day)}
         >
