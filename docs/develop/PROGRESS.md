@@ -2,7 +2,7 @@
 
 > **새 세션은 이 파일부터 읽는다.** 그다음 `DECISIONS.md` → `OPEN-QUESTIONS.md` → `ARCHITECTURE.md` → `CLAUDE.md`(규칙).
 > 작업 단위가 끝날 때마다 §3·§4·§6을 **그 자리에서** 갱신한다. 세션은 언제 끊길지 모른다.
-> 최종 갱신: 2026-12-28 (W-12 결과·추천)
+> 최종 갱신: 2026-12-30 (쓰지 않는 skill 제거)
 
 ## 0. 30초 요약
 - **무엇**: 로미원(lomeone) 1단계 "약속"(가능 시간 칠하기 → 모두 되는 시간 추천) **프론트엔드**를 만든다. 기획 `../lomeone-prd/`(PRD v1.4), 시안 `../lomeone-design/`(v0.4).
@@ -99,7 +99,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
-| 2026-12-30 | 쓰지 않는 skill 8개 제거(`chore/remove-unused-skills`, 사용자 지시). 남긴 6개와 이유는 루트 `CLAUDE.md` |
+| 2026-12-30 | 쓰지 않는 skill 8개 제거(`chore/remove-unused-skills`, 사용자 지시). 남긴 skill 목록과 제거 이유는 루트 `CLAUDE.md` |
 | 2026-12-28 | W-12(`feat/results`): `/m/[id]` 결과 화면 — 추천 카드·최소 길이 필터·응답자 칩·히트맵/날짜 막대·생성 유도. 디자인 #6의 ≥768 모달 max-height 반영 |
 | 2026-12-27 | W-11(`feat/respond-flow`): `/m/[id]` 이름 → 칠하기·날짜 선택 → 제출·수정, 409·404·410·100명 처리. 테스트 core 71·web 85. 목 빌드를 Chrome에서 확인 |
 | 2026-12-27 | W-10(`feat/create-meet`): `/meet/new` 폼·달력·공유 시트, `core/quick-dates`. 테스트 core 70·web 69 |
