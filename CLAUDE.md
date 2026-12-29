@@ -112,7 +112,7 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 
 ### 설치 후 참고
 
-- `impeccable`: 처음 한 번 `/impeccable init`으로 제품/디자인 방향 컨텍스트를 만들고, 필요하면 `/impeccable hooks on`으로 자동 디자인 체크를 켠다.
+- `impeccable`: 훅은 켜지 않는다(`/impeccable hooks on` 금지). 런처(`scripts/impeccable`, `impeccable.cmd`)는 엔진 바이너리를 내려받아 실행하므로 **사용자 허용 전에는 실행하지 않는다.** 런처를 쓰는 명령(`/impeccable init` 등)도 마찬가지이며, 허용 전에는 `SKILL.md`와 `reference/` 문서를 읽고 따른다.
 - 같은 이름의 스킬이 사용자 전역 플러그인(`anthropic-skills:*`)에도 있다. 프로젝트 쪽이 우선이니 중복 시 하나를 정리한다.
 - 스킬 업데이트: `npx skills update`, 목록: `npx skills list`, 제거: `npx skills remove <name>`.
 - ESLint는 각 패키지 디렉터리 기준으로 돌기 때문에 루트 `.claude/skills/`의 번들 JS는 린트 대상이 아니다.
