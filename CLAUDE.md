@@ -87,8 +87,11 @@ npx skills experimental_install      # skills-lock.json 기준으로 전부 복�
 
 ```bash
 A="-a claude-code -y"
+npx skills add Leonxlnx/taste-skill --skill design-taste-frontend $A
+npx skills add pbakaus/impeccable --skill impeccable $A
 npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices $A
 npx skills add vercel-labs/agent-skills --skill web-design-guidelines $A
+npx skills add anthropics/skills --skill frontend-design $A
 npx skills add currents-dev/playwright-best-practices-skill --skill playwright-best-practices $A
 npx skills add coreyhaines31/marketingskills --skill seo-audit $A
 npx skills add wshobson/agents --skill tailwind-design-system $A
@@ -98,15 +101,21 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 
 | Skill | 용도 | 출처 (`owner/repo`) |
 |---|---|---|
+| design-taste-frontend | 웹 디자인 (taste skill v2, 안티 슬롭) | `Leonxlnx/taste-skill` ([tasteskill.dev](https://www.tasteskill.dev/)) |
+| impeccable | 프론트엔드 디자인/리뷰/폴리싱 | `pbakaus/impeccable` ([impeccable.style](https://impeccable.style/)) |
 | vercel-react-best-practices | Next.js/React 성능·패턴 | `vercel-labs/agent-skills` |
 | web-design-guidelines | UI 접근성·웹 디자인 규칙 검수 | `vercel-labs/agent-skills` |
+| frontend-design | Anthropic 공식 프론트엔드 디자인 | `anthropics/skills` |
 | playwright-best-practices | E2E 테스트 작성 규칙 | `currents-dev/playwright-best-practices-skill` |
 | seo-audit | SEO 점검 | `coreyhaines31/marketingskills` |
 | tailwind-design-system | Tailwind 디자인 시스템 구축 | `wshobson/agents` |
 
 ### 설치 후 참고
 
+- `impeccable`: 처음 한 번 `/impeccable init`으로 제품/디자인 방향 컨텍스트를 만들고, 필요하면 `/impeccable hooks on`으로 자동 디자인 체크를 켠다.
+- 같은 이름의 스킬이 사용자 전역 플러그인(`anthropic-skills:*`)에도 있다. 프로젝트 쪽이 우선이니 중복 시 하나를 정리한다.
 - 스킬 업데이트: `npx skills update`, 목록: `npx skills list`, 제거: `npx skills remove <name>`.
+- ESLint는 각 패키지 디렉터리 기준으로 돌기 때문에 루트 `.claude/skills/`의 번들 JS는 린트 대상이 아니다.
 
 ## 스킬 설치 규칙
 
@@ -119,7 +128,7 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 
 ## 제거한 Skills (2026-12-30, 사용자 지시)
 
-- `design-taste-frontend`·`frontend-design`·`impeccable`·`ui-ux-pro-max`: 디자인 방향은 designer 몫
+- `ui-ux-pro-max`: 디자인 방향은 designer 몫
 - `agent-browser`(CLI 미설치)·`webapp-testing`: 브라우저 작업은 Claude in Chrome
 - `web-perf`: chrome-devtools MCP가 없음
 - `find-skills`: `skill-finder`와 중복
