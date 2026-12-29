@@ -99,7 +99,7 @@ API 계약은 `packages/api/openapi.yaml`(v0.2, DEV-14·19·21), 타입은 `src/
 ## 6. 로그 (최신이 위)
 | 날짜 | 내용 |
 | --- | --- |
-| 2026-12-30 | 쓰지 않는 skill 5개 제거(`chore/remove-unused-skills`, 사용자 지시). 남긴 skill 목록과 제거 이유는 루트 `CLAUDE.md` |
+| 2026-12-30 | 쓰지 않는 skill 4개 제거(`chore/remove-unused-skills`, 사용자 지시), `ui-ux-pro-max`는 designer 판으로 교체. 남긴 skill 목록과 제거 이유는 루트 `CLAUDE.md` |
 | 2026-12-28 | W-12(`feat/results`): `/m/[id]` 결과 화면 — 추천 카드·최소 길이 필터·응답자 칩·히트맵/날짜 막대·생성 유도. 디자인 #6의 ≥768 모달 max-height 반영 |
 | 2026-12-27 | W-11(`feat/respond-flow`): `/m/[id]` 이름 → 칠하기·날짜 선택 → 제출·수정, 409·404·410·100명 처리. 테스트 core 71·web 85. 목 빌드를 Chrome에서 확인 |
 | 2026-12-27 | W-10(`feat/create-meet`): `/meet/new` 폼·달력·공유 시트, `core/quick-dates`. 테스트 core 70·web 69 |

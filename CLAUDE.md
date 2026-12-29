@@ -88,6 +88,7 @@ npx skills experimental_install      # skills-lock.json 기준으로 전부 복�
 ```bash
 A="-a claude-code -y"
 npx skills add Leonxlnx/taste-skill --skill design-taste-frontend $A
+npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max $A
 npx skills add pbakaus/impeccable --skill impeccable $A
 npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices $A
 npx skills add vercel-labs/agent-skills --skill web-design-guidelines $A
@@ -102,6 +103,7 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 | Skill | 용도 | 출처 (`owner/repo`) |
 |---|---|---|
 | design-taste-frontend | 웹 디자인 (taste skill v2, 안티 슬롭) | `Leonxlnx/taste-skill` ([tasteskill.dev](https://www.tasteskill.dev/)) |
+| ui-ux-pro-max | UI/UX 가이드 (스타일, 팔레트, 폰트, 접근성) | `nextlevelbuilder/ui-ux-pro-max-skill` ([ui-ux-pro-max-skill.com](https://ui-ux-pro-max-skill.com/)) |
 | impeccable | 프론트엔드 디자인/리뷰/폴리싱 | `pbakaus/impeccable` ([impeccable.style](https://impeccable.style/)) |
 | vercel-react-best-practices | Next.js/React 성능·패턴 | `vercel-labs/agent-skills` |
 | web-design-guidelines | UI 접근성·웹 디자인 규칙 검수 | `vercel-labs/agent-skills` |
@@ -113,6 +115,7 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 ### 설치 후 참고
 
 - `impeccable`: 훅은 켜지 않는다(`/impeccable hooks on` 금지). 런처(`scripts/impeccable`, `impeccable.cmd`)는 엔진 바이너리를 내려받아 실행하므로 **사용자 허용 전에는 실행하지 않는다.** 런처를 쓰는 명령(`/impeccable init` 등)도 마찬가지이며, 허용 전에는 `SKILL.md`와 `reference/` 문서를 읽고 따른다.
+- `impeccable`·`design-taste-frontend`·`frontend-design`·`ui-ux-pro-max`: 디자인 점검 skill 4개는 `lomeone-design`의 designer와 같은 판을 쓴다 (`DESIGN-SPEC.md`가 skill 제안보다 우선). 다시 설치할 때는 `npx skills`로 새로 받지 말고 `lomeone-design`에서 복사한다.
 - 같은 이름의 스킬이 사용자 전역 플러그인(`anthropic-skills:*`)에도 있다. 프로젝트 쪽이 우선이니 중복 시 하나를 정리한다.
 - 스킬 업데이트: `npx skills update`, 목록: `npx skills list`, 제거: `npx skills remove <name>`.
 - ESLint는 각 패키지 디렉터리 기준으로 돌기 때문에 루트 `.claude/skills/`의 번들 JS는 린트 대상이 아니다.
@@ -128,7 +131,6 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 
 ## 제거한 Skills (2026-12-30, 사용자 지시)
 
-- `ui-ux-pro-max`: 디자인 방향은 designer 몫
 - `agent-browser`(CLI 미설치)·`webapp-testing`: 브라우저 작업은 Claude in Chrome
 - `web-perf`: chrome-devtools MCP가 없음
 - `find-skills`: `skill-finder`와 중복
