@@ -294,7 +294,7 @@ export interface components {
             updatedAt?: string;
             /**
              * Format: date-time
-             * @description 날짜 모드는 모임 시간대의 마지막 후보 날짜 다음 날 00:00 + 90일, 요일 모드는 마지막 활동(응답·확정·수정) + 90일. (날짜 모드의 시간대 기준은 기획 확인 전)
+             * @description 날짜 모드는 모임 시간대의 마지막 후보 날짜 다음 날 00:00 + 90일, 요일 모드는 마지막 활동(응답·확정·수정) + 90일.
              */
             expiresAt: string;
             layoutRev: number;

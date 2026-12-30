@@ -121,7 +121,7 @@ export function PickStep({
         className={
           dateOnly
             ? "mx-auto flex max-w-[600px] flex-col gap-4 px-(--gutter) pt-4 pb-[calc(var(--bar-h)+32px)] lg:pb-16"
-            : "mx-auto grid max-w-[1100px] gap-6 px-(--gutter) pt-3 pb-[calc(var(--bar-h)+16px)] lg:grid-cols-[minmax(0,1fr)_280px] lg:pt-6 lg:pb-16"
+            : "mx-auto grid max-w-[1100px] gap-6 px-(--gutter) pt-3 pb-[calc(var(--bar-h)+16px)] lg:grid-cols-[minmax(0,1fr)_360px] lg:pt-6 lg:pb-16"
         }
       >
         <div className="flex min-w-0 flex-col gap-3">

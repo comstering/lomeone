@@ -53,7 +53,7 @@ function Segmented<T extends string>({
             disabled={option.disabled}
             onChange={() => onChange(option.value)}
           />
-          <span className="text-text-muted peer-checked:bg-surface peer-checked:text-text peer-checked:shadow-card peer-focus-visible:outline-focus-ring grid min-h-11 place-items-center rounded-[9px] text-[15px] font-semibold peer-focus-visible:outline-2">
+          <span className="text-text-muted peer-checked:bg-surface peer-checked:text-text peer-checked:shadow-card peer-checked:inset-ring peer-checked:inset-ring-seg-on-ring peer-focus-visible:outline-focus-ring grid min-h-11 place-items-center rounded-[9px] text-[15px] font-semibold peer-focus-visible:outline-2">
             {option.label}
           </span>
         </label>
