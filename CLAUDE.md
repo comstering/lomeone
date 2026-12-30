@@ -74,25 +74,23 @@ fix: Fix message           # 기능 수정 (고침)
 
 ## 설치된 Skills (웹페이지 제작용)
 
-모두 `npx skills` CLI(skills.sh)로 **프로젝트 레벨**(`.claude/skills/`)에 Claude Code 전용으로 설치했다.
+대부분 `npx skills` CLI(skills.sh)로 **프로젝트 레벨**(`.claude/skills/`)에 Claude Code 전용으로 설치했다.
 설치 이력은 `skills-lock.json`에도 기록된다. 스킬이 지워지면 아래 중 하나로 복구한다.
 
-**전체 복구 (권장):**
+**복구 (권장): git에서 되살린다.** skill 파일과 lock은 모두 커밋되어 있다. `npx skills install`(`experimental_install`)은 쓰지 않는다 (새로 받아 커밋된 판, 특히 designer와 맞춘 판과 달라질 수 있다).
 
 ```bash
-npx skills experimental_install      # skills-lock.json 기준으로 전부 복원
+git restore --source=HEAD --staged --worktree -- .claude/skills skills-lock.json   # 커밋하기 전에 지워졌거나 바뀐 경우
+git restore --source=origin/main -- .claude/skills/<이름>                          # 커밋까지 된 경우, origin/main 판으로
 ```
 
-**전체를 명령어로 재설치 (lock 파일도 없을 때):**
+**명령어로 새로 받기 (git으로 복구할 수 없을 때만. 디자인 점검 skill 4개는 제외 — 아래 '설치 후 참고'):**
 
 ```bash
 A="-a claude-code -y"
-npx skills add Leonxlnx/taste-skill --skill design-taste-frontend $A
-npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max $A
-npx skills add pbakaus/impeccable --skill impeccable $A
+npx skills add vercel-labs/agent-skills --skill vercel-composition-patterns $A
 npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices $A
 npx skills add vercel-labs/agent-skills --skill web-design-guidelines $A
-npx skills add anthropics/skills --skill frontend-design $A
 npx skills add currents-dev/playwright-best-practices-skill --skill playwright-best-practices $A
 npx skills add coreyhaines31/marketingskills --skill seo-audit $A
 npx skills add wshobson/agents --skill tailwind-design-system $A
@@ -106,6 +104,7 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 | ui-ux-pro-max | UI/UX 가이드 (스타일, 팔레트, 폰트, 접근성) | `nextlevelbuilder/ui-ux-pro-max-skill` ([ui-ux-pro-max-skill.com](https://ui-ux-pro-max-skill.com/)) |
 | impeccable | 프론트엔드 디자인/리뷰/폴리싱 | `pbakaus/impeccable` ([impeccable.style](https://impeccable.style/)) |
 | vercel-react-best-practices | Next.js/React 성능·패턴 | `vercel-labs/agent-skills` |
+| vercel-composition-patterns | React 합성 패턴 (boolean prop 증식 방지, compound component) | `vercel-labs/agent-skills` |
 | web-design-guidelines | UI 접근성·웹 디자인 규칙 검수 | `vercel-labs/agent-skills` |
 | frontend-design | Anthropic 공식 프론트엔드 디자인 | `anthropics/skills` |
 | playwright-best-practices | E2E 테스트 작성 규칙 | `currents-dev/playwright-best-practices-skill` |
@@ -117,7 +116,8 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 - `impeccable`: 훅은 켜지 않는다(`/impeccable hooks on` 금지). 런처(`scripts/impeccable`, `impeccable.cmd`)는 엔진 바이너리를 내려받아 실행하므로 **사용자 허용 전에는 실행하지 않는다.** 런처를 쓰는 명령(`/impeccable init` 등)도 마찬가지이며, 허용 전에는 `SKILL.md`와 `reference/` 문서를 읽고 따른다.
 - `impeccable`·`design-taste-frontend`·`frontend-design`·`ui-ux-pro-max`: 디자인 점검 skill 4개는 `lomeone-design`의 designer와 같은 판을 쓴다 (`DESIGN-SPEC.md`가 skill 제안보다 우선). 다시 설치할 때는 `npx skills`로 새로 받지 말고 `lomeone-design`에서 복사한다.
 - 같은 이름의 스킬이 사용자 전역 플러그인(`anthropic-skills:*`)에도 있다. 프로젝트 쪽이 우선이니 중복 시 하나를 정리한다.
-- 스킬 업데이트: `npx skills update`, 목록: `npx skills list`, 제거: `npx skills remove <name>`.
+- 스킬 업데이트: `npx skills update <name>`으로 하나씩 한다. **이름 없이 실행하지 않는다** (디자인 점검 skill 4개까지 새로 받는다). 4개는 `lomeone-design`의 판이 바뀌면 거기서 복사한다. 목록: `npx skills list`, 제거: `npx skills remove <name>`.
+- `npx skills add`·`update` 뒤에는 `git diff skills-lock.json`을 확인한다. CLI 1.13.1의 `add`는 lock을 version 2로 다시 쓰고 다른 항목의 `computedHash`를 비웠다. 해당 skill 항목만 남기고 되돌린다.
 - ESLint는 각 패키지 디렉터리 기준으로 돌기 때문에 루트 `.claude/skills/`의 번들 JS는 린트 대상이 아니다.
 
 ## 스킬 설치 규칙
@@ -147,3 +147,4 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 | Skill | 용도 | 출처 | 설치일 |
 | --- | --- | --- | --- |
 | skill-finder | 필요한 skill 탐색·검증·설치·제작 | ckorhonen/claude-skills 참고, 팀 규칙으로 수정 | 2026-12-12 |
+| vercel-composition-patterns | React 합성 패턴 설계·검토 (frontend·code-reviewer) | `vercel-labs/agent-skills` `skills/composition-patterns` (MIT, 커밋 `18e8440`) | 2026-12-30 |
