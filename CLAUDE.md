@@ -87,17 +87,13 @@ npx skills experimental_install      # skills-lock.json 기준으로 전부 복�
 
 ```bash
 A="-a claude-code -y"
-npx skills add vercel-labs/skills --skill find-skills $A
 npx skills add Leonxlnx/taste-skill --skill design-taste-frontend $A
 npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max $A
 npx skills add pbakaus/impeccable --skill impeccable $A
-npx skills add vercel-labs/agent-browser --skill agent-browser $A
 npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices $A
 npx skills add vercel-labs/agent-skills --skill web-design-guidelines $A
 npx skills add anthropics/skills --skill frontend-design $A
-npx skills add anthropics/skills --skill webapp-testing $A
 npx skills add currents-dev/playwright-best-practices-skill --skill playwright-best-practices $A
-npx skills add cloudflare/skills --skill web-perf $A
 npx skills add coreyhaines31/marketingskills --skill seo-audit $A
 npx skills add wshobson/agents --skill tailwind-design-system $A
 ```
@@ -106,37 +102,38 @@ npx skills add wshobson/agents --skill tailwind-design-system $A
 
 | Skill | 용도 | 출처 (`owner/repo`) |
 |---|---|---|
-| find-skills | 필요한 스킬 검색/설치 안내 | `vercel-labs/skills` ([SKILL.md](https://github.com/vercel-labs/skills/blob/main/skills/find-skills/SKILL.md)) |
 | design-taste-frontend | 웹 디자인 (taste skill v2, 안티 슬롭) | `Leonxlnx/taste-skill` ([tasteskill.dev](https://www.tasteskill.dev/)) |
 | ui-ux-pro-max | UI/UX 가이드 (스타일, 팔레트, 폰트, 접근성) | `nextlevelbuilder/ui-ux-pro-max-skill` ([ui-ux-pro-max-skill.com](https://ui-ux-pro-max-skill.com/)) |
 | impeccable | 프론트엔드 디자인/리뷰/폴리싱 | `pbakaus/impeccable` ([impeccable.style](https://impeccable.style/)) |
-| agent-browser | 브라우저 자동화, 웹앱 테스트/QA | `vercel-labs/agent-browser` ([agent-browser.dev/skills](https://agent-browser.dev/skills)) |
 | vercel-react-best-practices | Next.js/React 성능·패턴 | `vercel-labs/agent-skills` |
 | web-design-guidelines | UI 접근성·웹 디자인 규칙 검수 | `vercel-labs/agent-skills` |
 | frontend-design | Anthropic 공식 프론트엔드 디자인 | `anthropics/skills` |
-| webapp-testing | Playwright 기반 웹앱 테스트 | `anthropics/skills` |
 | playwright-best-practices | E2E 테스트 작성 규칙 | `currents-dev/playwright-best-practices-skill` |
-| web-perf | 웹 성능 점검 | `cloudflare/skills` |
 | seo-audit | SEO 점검 | `coreyhaines31/marketingskills` |
 | tailwind-design-system | Tailwind 디자인 시스템 구축 | `wshobson/agents` |
 
 ### 설치 후 참고
 
-- `impeccable`: 처음 한 번 `/impeccable init`으로 제품/디자인 방향 컨텍스트를 만들고, 필요하면 `/impeccable hooks on`으로 자동 디자인 체크를 켠다.
-- `agent-browser`: 스킬은 얇은 안내 문서이고, 실제 동작은 `agent-browser` CLI가 필요하다 (CLI는 아직 미설치). 상세 지침은 `agent-browser skills get core`, 목록은 `agent-browser skills list`.
+- `impeccable`: 훅은 켜지 않는다(`/impeccable hooks on` 금지). 런처(`scripts/impeccable`, `impeccable.cmd`)는 엔진 바이너리를 내려받아 실행하므로 **사용자 허용 전에는 실행하지 않는다.** 런처를 쓰는 명령(`/impeccable init` 등)도 마찬가지이며, 허용 전에는 `SKILL.md`와 `reference/` 문서를 읽고 따른다.
+- `impeccable`·`design-taste-frontend`·`frontend-design`·`ui-ux-pro-max`: 디자인 점검 skill 4개는 `lomeone-design`의 designer와 같은 판을 쓴다 (`DESIGN-SPEC.md`가 skill 제안보다 우선). 다시 설치할 때는 `npx skills`로 새로 받지 말고 `lomeone-design`에서 복사한다.
 - 같은 이름의 스킬이 사용자 전역 플러그인(`anthropic-skills:*`)에도 있다. 프로젝트 쪽이 우선이니 중복 시 하나를 정리한다.
 - 스킬 업데이트: `npx skills update`, 목록: `npx skills list`, 제거: `npx skills remove <name>`.
 - ESLint는 각 패키지 디렉터리 기준으로 돌기 때문에 루트 `.claude/skills/`의 번들 JS는 린트 대상이 아니다.
 
 ## 스킬 설치 규칙
 
-- 새 스킬은 필요하다고 판단되면 에이전트가 직접 찾아 설치한다 (2026-12 방침 변경: 사용자 사전 확인 불필요). 탐색·검증 절차와 안전 규칙은 `.claude/skills/skill-finder/SKILL.md`를 따른다. `find-skills`(`npx skills find <키워드>`)도 쓸 수 있다.
+- 새 스킬은 필요하다고 판단되면 에이전트가 직접 찾아 설치한다 (2026-12 방침 변경: 사용자 사전 확인 불필요). 탐색·검증 절차와 안전 규칙은 `.claude/skills/skill-finder/SKILL.md`를 따른다.
 - 설치하면 위 목록·재설치 명령과 `skills-lock.json`에 바로 기록한다. (아래 "Skill 추가 (자율)" 섹션 참고)
 
 ## 미설치 / 보류
 
 - **GSD** (https://github.com/gsd-build/gsd-2): 링크된 문서(`docs/user-docs/skills.md`)는 스킬 설치 방식을 설명하는 페이지다. GSD 도구 자체를 설치할지는 사용자 확인 대기 중.
-- **agent-browser CLI**: 스킬만 설치됨. 실제 브라우저 자동화를 쓰려면 CLI 설치 필요 (사용자 확인 후 진행).
+
+## 제거한 Skills (2026-12-30, 사용자 지시)
+
+- `agent-browser`(CLI 미설치)·`webapp-testing`: 브라우저 작업은 Claude in Chrome
+- `web-perf`: chrome-devtools MCP가 없음
+- `find-skills`: `skill-finder`와 중복
 
 ## Skill 추가 (자율)
 
